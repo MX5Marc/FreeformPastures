@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='utf-8'?>
+<vehicle xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" type="freeformWaterTrough" xsi:noNamespaceSchemaLocation="../../../../shared/xml/schema/vehicle.xsd">
+    <storeData>
+        <name>
+            <en>Tarter Water Trough</en>
+        </name>
+        <functions>
+            <function>$l10n_function_WaterTrough</function>
+        </functions>
+        <image>objects/tarterTrough/Tarter_SheepFeeder.dds</image>
+        <price>225</price>
+        <lifetime>100</lifetime>
+        <rotation>0</rotation>
+        <brand>LIZARD</brand>
+        <category>misc</category>
+        <shopLoadingDelay initial="0.3" />
+    </storeData>
+    <base>
+        <filename>objects/tarterTrough/Tarter_SheepFeeder.i3d</filename>
+        <size width="0.85" length="1.5" height="0.4" />
+        <components>
+            <component centerOfMass="0 0 0" solverIterationCount="7" mass="20"/>
+        </components>
+        <supportsPickUp>true</supportsPickUp>
+    </base>
+    <fillUnit>
+        <fillUnitConfigurations>
+            <fillUnitConfiguration>
+                <fillUnits>
+                    <fillUnit capacity="370" fillTypes="WATER" canBeUnloaded="false" updateMass="true" updateFillLevelMass="true" showCapacityInShop="true" showOnHud="false" showOnInfoHud="false" />
+                </fillUnits>
+            </fillUnitConfiguration>
+        </fillUnitConfigurations>
+    </fillUnit>
+    <freeformWaterTrough fillUnitIndex="1" activationDistance="3.0" movementTolerance="1.5" restoreRetryInterval="1000">
+        <clearArea startNode="0&gt;3|0" widthNode="0&gt;3|1" heightNode="0&gt;3|2" />
+        <unloadTrigger exactFillRootNode="0&gt;4" fillTypes="WATER" />
+        <waterPlane node="0&gt;2|6" />
+        <rainCollection catchmentArea="1.1" maxRainfallMmPerHour="8.0" efficiency="0.90" updateInterval="5000" />
+        <marker filename="objects/tarterTrough/markerIconWater.i3d" offsetX="2.8" offsetY="0" offsetZ="0" />
+    </freeformWaterTrough>
+    <foliageBending>
+        <bendingNode minX="-1" maxX="1" minZ="-0.16" maxZ="0.16" />
+    </foliageBending>
+</vehicle>

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+
+<i3D name="ringFeeder.i3d" version="1.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://i3d.giants.ch/schema/i3d-1.6.xsd">
+  <Asset>
+    <Export program="GIANTS Editor 64bit" version="10.0.13"/>
+  </Asset>
+
+  <Files>
+    <File fileId="3" filename="$data/fillPlanes/forage_diffuse.dds"/>
+    <File fileId="4" filename="$data/fillPlanes/forage_normal.dds"/>
+    <File fileId="8" filename="$data/shaders/buildingShader.xml"/>
+    <File fileId="6" filename="$data/shared/detailLibrary/metallic/metalGalvanized_normal.dds"/>
+    <File fileId="7" filename="$data/shared/detailLibrary/metallic/silverScratched_specular.dds"/>
+  </Files>
+
+
+  <Materials>
+    <Material name="default" materialId="5" diffuseColor="0.501961 0.501961 0.501961 1">
+    </Material>
+    <Material name="Food_Plane_Mat" materialId="6" specularColor="0.501961 1 0">
+      <Texture fileId="3"/>
+      <Normalmap fileId="4"/>
+    </Material>
+    <Material name="Ring_Feeder_Mat" materialId="7" customShaderId="8">
+      <Normalmap fileId="6"/>
+      <Glossmap fileId="7"/>
+    </Material>
+    <Material name="UnnamedMaterial" materialId="8" diffuseColor="1 1 1 1">
+    </Material>
+  </Materials>
+
+
+  <Shapes externalShapesFile="ringFeeder.i3d.shapes">
+  </Shapes>
+
+  <Scene>
+    <Shape name="ringFeeder" shapeId="1" dynamic="true" compound="true" collisionFilterGroup="0x10004" collisionFilterMask="0xfe3ffb83" nodeId="18" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5">
+      <TransformGroup name="clearAreas" translation="0 0.059741 0" nodeId="19">
+        <TransformGroup name="clearAreaStart01" translation="-1.2 0 -1.2" nodeId="20">
+          <TransformGroup name="clearAreaHeight01" translation="0 0 2.4" nodeId="21"/>
+          <TransformGroup name="clearAreaWidth01" translation="2.4 0 0" nodeId="22"/>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="collision" translation="0 0.059741 0" nodeId="23">
+        <Shape name="colPallet" translation="0 -0.166132 0" shapeId="2" static="true" compoundChild="true" collisionFilterGroup="0x10000" collisionFilterMask="0xfe3dfb83" nodeId="24" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="8"/>
+        <Shape name="colBase" translation="0 -0.0265863 0" shapeId="3" static="true" compoundChild="true" collisionFilterGroup="0x3e" collisionFilterMask="0xfffffbff" clipDistance="200" nodeId="25" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="8"/>
+      </TransformGroup>
+      <TransformGroup name="functionalParts" translation="0 0.059741 0" nodeId="26">
+        <Shape name="fillVolumeRingFeeder" translation="0 -1.75 0" shapeId="4" visibility="false" nodeId="27" castsShadows="true" receiveShadows="true" materialIds="6"/>
+        <TransformGroup name="foodPlaces" nodeId="28">
+          <TransformGroup name="foodPlaceRingFeeder01" translation="0.97014 0.849585 0.156183" rotation="0 -97.677 0" nodeId="29"/>
+          <TransformGroup name="foodPlaceRingFeeder02" translation="0.481425 0.84475 0.943754" rotation="-0 -153.032 -0" nodeId="30"/>
+          <TransformGroup name="foodPlaceRingFeeder03" translation="-0.936866 0.751821 0.477128" rotation="0 117.644 0" nodeId="31"/>
+          <TransformGroup name="foodPlaceRingFeeder04" translation="0.474078 0.755495 -0.931667" rotation="-0 -27.076 -0" nodeId="32"/>
+          <TransformGroup name="foodPlaceRingFeeder05" translation="-0.687947 0.818614 -0.687195" rotation="-0 44.975 -0" nodeId="33"/>
+        </TransformGroup>
+        <TransformGroup name="markerFoodRingFeeder" translation="2.47561 0 0" nodeId="34"/>
+      </TransformGroup>
+      <TransformGroup name="levelAreas" translation="0 0.059741 0" nodeId="35">
+        <TransformGroup name="levelAreaStart01" translation="-1.2 0 -1.2" nodeId="36">
+          <TransformGroup name="levelAreaHeight01" translation="0 0 2.41" nodeId="37"/>
+          <TransformGroup name="levelAreaWidth01" translation="2.4 0 0" nodeId="38"/>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="testAreas" translation="0 0.059741 0" nodeId="39">
+        <TransformGroup name="testAreaStart01" translation="-1.2 0 -1.2" nodeId="40">
+          <TransformGroup name="testAreaEnd01" translation="2.45 1.4 2.41" nodeId="41"/>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="tipOcclusionUpdateAreas" translation="0 0.059741 0" nodeId="42">
+        <TransformGroup name="tipOcclusionUpdateAreaStart01" translation="-1.2 0 -1.2" nodeId="43">
+          <TransformGroup name="tipOcclusionUpdateAreaEnd01" translation="0 0 2.41" nodeId="44"/>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="triggers" translation="0 0.059741 0" nodeId="45">
+        <Shape name="baleTriggerRingFeeder" shapeId="5" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x40000" nodeId="46" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+        <Shape name="exactFillRootNodeRingFeeder" shapeId="6" static="true" trigger="true" collisionFilterGroup="0x40000000" collisionFilterMask="0x20000000" nodeId="47" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+      </TransformGroup>
+      <TransformGroup name="visualLOD" translation="0 0.059741 0" nodeId="48">
+        <Shape name="batemanRingFeederVis" shapeId="7" nodeId="49" castsShadows="true" receiveShadows="true" materialIds="7"/>
+      </TransformGroup>
+      <Shape name="animalNavBlocker" shapeId="8" static="true" collisionFilterGroup="0x0" collisionFilterMask="0x0" clipDistance="200" nodeId="50" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="8"/>
+    </Shape>
+  </Scene>
+
+</i3D>

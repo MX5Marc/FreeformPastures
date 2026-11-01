@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='utf-8'?>
+<vehicle xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" type="freeformFeedRing" xsi:noNamespaceSchemaLocation="../../../../shared/xml/schema/vehicle.xsd">
+    <storeData>
+        <name>
+            <en>Ring Feeder</en>
+        </name>
+        <functions>
+            <function>$l10n_function_RingFeeder</function>
+        </functions>
+        <image>objects/ringFeeder/store_ringFeeder.dds</image>
+        <price>1000</price>
+        <lifetime>100</lifetime>
+        <rotation>0</rotation>
+        <brand>LIZARD</brand>
+        <category>misc</category>
+        <shopLoadingDelay initial="0.3" />
+    </storeData>
+    <base>
+        <filename>objects/ringFeeder/ringFeeder.i3d</filename>
+        <size width="1.5" length="1.5" height="0.9" />
+        <components>
+            <component centerOfMass="0 0 0" solverIterationCount="7" mass="60" />
+        </components>
+    </base>
+    <fillUnit>
+        <fillUnitConfigurations>
+            <fillUnitConfiguration>
+                <fillUnits>
+                    <fillUnit capacity="9000" fillTypes="GRASS_WINDROW DRYGRASS_WINDROW SILAGE" canBeUnloaded="false" updateMass="true" updateFillLevelMass="true" showCapacityInShop="true" showOnHud="false" showOnInfoHud="false" />
+                </fillUnits>
+            </fillUnitConfiguration>
+        </fillUnitConfigurations>
+    </fillUnit>
+    <freeformFeedRing fillUnitIndex="1" activationDistance="3.0" movementTolerance="1.5" restoreRetryInterval="1000">
+        <clearArea startNode="0&gt;0|0" widthNode="0&gt;0|0|1" heightNode="0&gt;0|0|0" />
+        <baleTrigger triggerNode="0&gt;6|0" exactFillRootNode="0&gt;6|1" deleteLitersPerSecond="4000" fillTypes="GRASS_WINDROW DRYGRASS_WINDROW SILAGE" />
+        <foodPlane node="0&gt;2|0" minY="-1.75" maxY="-0.622" changeVisibility="false" defaultFillType="DRYGRASS_WINDROW" />
+        <marker node="0&gt;2|2" filename="objects/ringFeeder/markerIconFood.i3d" />
+        <foodPlaces>
+            <foodPlace node="0&gt;2|1|0" />
+            <foodPlace node="0&gt;2|1|1" />
+            <foodPlace node="0&gt;2|1|2" />
+            <foodPlace node="0&gt;2|1|3" />
+            <foodPlace node="0&gt;2|1|4" />
+        </foodPlaces>
+    </freeformFeedRing>
+    <foliageBending>
+        <bendingNode minX="-1" maxX="1" minZ="-0.16" maxZ="0.16" />
+    </foliageBending>
+</vehicle>

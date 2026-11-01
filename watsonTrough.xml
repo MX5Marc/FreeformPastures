@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<vehicle xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" type="freeformWaterTrough" xsi:noNamespaceSchemaLocation="../../../../shared/xml/schema/vehicle.xsd">
+    <storeData>
+        <name>
+            <en>Watson Water Trough</en>
+        </name>
+        <functions>
+            <function>$l10n_function_WaterTrough</function>
+        </functions>
+        <image>objects/watsonTrough/Trough.dds</image>
+        <price>1000</price>
+        <lifetime>100</lifetime>
+        <rotation>0</rotation>
+        <brand>LIZARD</brand>
+        <category>misc</category>
+        <shopLoadingDelay initial="0.3" />
+    </storeData>
+    <base>
+        <filename>objects/watsonTrough/Trough.i3d</filename>
+        <size width="1.25" length="4.7" height="1.3" />
+        <components>
+            <component centerOfMass="0 0 0" solverIterationCount="7" mass="1980" />
+        </components>
+    </base>
+    <fillUnit>
+        <fillUnitConfigurations>
+            <fillUnitConfiguration>
+                <fillUnits>
+                    <fillUnit capacity="1880" fillTypes="WATER" canBeUnloaded="false" updateMass="true" updateFillLevelMass="true" showCapacityInShop="true" showOnHud="false" showOnInfoHud="false" />
+                </fillUnits>
+            </fillUnitConfiguration>
+        </fillUnitConfigurations>
+    </fillUnit>
+    <freeformWaterTrough fillUnitIndex="1" activationDistance="3.0" movementTolerance="1.5" restoreRetryInterval="1000">
+        <clearArea startNode="0&gt;6|0" widthNode="0&gt;6|1" heightNode="0&gt;6|2" />
+        <unloadTrigger exactFillRootNode="0&gt;5|0" fillTypes="WATER" />
+        <waterPlane node="0&gt;4|53" />
+        <rainCollection catchmentArea="4.0" maxRainfallMmPerHour="8.0" efficiency="0.90" updateInterval="5000" />
+        <marker filename="objects/watsonTrough/markerIconWater.i3d" offsetX="2.8" offsetY="0" offsetZ="0" />
+    </freeformWaterTrough>
+    <foliageBending>
+        <bendingNode minX="-1" maxX="1" minZ="-0.16" maxZ="0.16" />
+    </foliageBending>
+</vehicle>

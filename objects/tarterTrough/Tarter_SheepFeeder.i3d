@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+
+<i3D name="Tarter_SheepFeeder.i3d" version="1.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://i3d.giants.ch/schema/i3d-1.6.xsd">
+  <Asset>
+    <Export program="GIANTS Editor 64bit" version="10.0.13"/>
+  </Asset>
+
+  <Files>
+    <File fileId="12" filename="$data/shared/fakeWater_diffuse.dds"/>
+    <File fileId="13" filename="$data/shared/fakeWater_normal.dds"/>
+    <File fileId="14" filename="$data/shared/fakeWater_specular.dds"/>
+    <File fileId="2" filename="Tarter.dds"/>
+  </Files>
+
+
+  <Materials>
+    <Material name="MAT_BlackPolyethylene" materialId="5" diffuseColor="0.0117647 0.0117647 0.0156863 1" specularColor="0.0980392 1 0">
+    </Material>
+    <Material name="MAT_BlackPolyethylene" materialId="6" diffuseColor="0.0117647 0.0117647 0.0156863 1" specularColor="0.109804 1 0">
+    </Material>
+    <Material name="MAT_DrainPlug" materialId="7" diffuseColor="0.0235294 0.027451 0.027451 1" specularColor="0.701961 1 0">
+    </Material>
+    <Material name="MAT_GalvanizedSteel" materialId="8" diffuseColor="0.478431 0.521569 0.541176 1" specularColor="0.658824 1 0.721569">
+    </Material>
+    <Material name="MAT_GalvanizedSteel" materialId="9" diffuseColor="0.478431 0.521569 0.541176 1" specularColor="0.870588 1 1">
+    </Material>
+    <Material name="MAT_Tarterlogo" materialId="10" specularColor="0.521569 1 0">
+      <Texture fileId="2"/>
+    </Material>
+    <Material name="UnnamedMaterial" materialId="11">
+      <Texture fileId="12"/>
+      <Normalmap fileId="13"/>
+      <Glossmap fileId="14"/>
+    </Material>
+    <Material name="UnnamedMaterial" materialId="55" diffuseColor="1 1 1 1">
+    </Material>
+    <Material name="UnnamedMaterial" materialId="12" diffuseColor="1 1 1 1">
+    </Material>
+  </Materials>
+
+
+  <Shapes externalShapesFile="Tarter_SheepFeeder.i3d.shapes">
+  </Shapes>
+
+  <Scene>
+    <Shape name="tarterFeeder" shapeId="1" dynamic="true" compound="true" collisionFilterGroup="0x10004" collisionFilterMask="0xfe3ffb83" clipDistance="300" nodeId="25" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="12">
+      <TransformGroup name="collisions.001" translation="1.28731e-07 0 4.19459e-14" rotation="-90 90 0" nodeId="26">
+        <Shape name="colBase" translation="8.38918e-14 1.28731e-07 4.19459e-14" rotation="90 1.86693e-05 -90" shapeId="2" static="true" compoundChild="true" collisionFilterGroup="0x3e" collisionFilterMask="0xfffffbff" clipDistance="250" nodeId="27" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="12"/>
+        <Shape name="colSide" translation="8.38918e-14 1.28731e-07 4.19459e-14" rotation="90 1.86693e-05 -90" shapeId="3" static="true" compoundChild="true" collisionFilterGroup="0x3e" collisionFilterMask="0xfffffbff" clipDistance="250" nodeId="28" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="12"/>
+        <Shape name="colSide" translation="8.38918e-14 1.28731e-07 4.19459e-14" rotation="90 1.86693e-05 -90" shapeId="4" static="true" compoundChild="true" collisionFilterGroup="0x3e" collisionFilterMask="0xfffffbff" clipDistance="250" nodeId="29" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="12"/>
+      </TransformGroup>
+      <TransformGroup name="functionalMarkers.001" translation="1.28731e-07 0 4.19459e-14" rotation="-90 90 0" nodeId="30">
+        <TransformGroup name="centerOfMass_marker.001" translation="0 0 0.314" nodeId="31"/>
+        <TransformGroup name="foodFillTrigger_marker.001" translation="0 0 0.6026" nodeId="32"/>
+        <TransformGroup name="forkEntry_left_marker.001" translation="-0.852 0 0.105918" nodeId="33"/>
+        <TransformGroup name="forkEntry_right_marker.001" translation="0.852 0 0.105918" rotation="0 -0 -180" nodeId="34"/>
+      </TransformGroup>
+      <TransformGroup name="visuals" translation="1.28731e-07 0 4.19459e-14" rotation="-90 90 0" nodeId="35">
+        <Shape name="Tarter_Logo" translation="-8.47033e-22 0 0" rotation="4.07111e-13 -0 0" shapeId="5" nodeId="36" castsShadows="true" receiveShadows="true" materialIds="10"/>
+        <Shape name="drainPlug" translation="-8.45816e-10 0.00354758 0.281" rotation="4.07111e-13 -0 0" shapeId="6" nodeId="37" castsShadows="true" receiveShadows="true" materialIds="7"/>
+        <Shape name="galvanizedFrame" translation="-8.47033e-22 0 0" rotation="4.07111e-13 -0 0" shapeId="7" nodeId="38" castsShadows="true" receiveShadows="true" materialIds="9"/>
+        <Shape name="polyBunk_shell" translation="-8.47033e-22 0 0" rotation="4.07111e-13 -0 0" shapeId="8" nodeId="39" castsShadows="true" receiveShadows="true" materialIds="5"/>
+        <Shape name="polyBunk_topRim" translation="-8.47033e-22 0 0" rotation="4.07111e-13 -0 0" shapeId="9" nodeId="40" castsShadows="true" receiveShadows="true" materialIds="6"/>
+        <Shape name="rimRivets" translation="-0.637 -0.3099 0.483059" rotation="4.07111e-13 -0 0" shapeId="10" nodeId="41" castsShadows="true" receiveShadows="true" materialIds="8"/>
+        <Shape name="waterPlane" translation="5.31999e-14 9.06026e-08 0.436138" rotation="90 5.00896e-06 -90" scale="0.6 1 1.4" shapeId="11" nodeId="42" castsShadows="false" receiveShadows="false" distanceBlending="false" materialIds="11"/>
+      </TransformGroup>
+      <TransformGroup name="clearArea" nodeId="45">
+        <TransformGroup name="start" translation="-0.530217 0 0.834054" nodeId="46"/>
+        <TransformGroup name="width" translation="-0.530217 0 -0.819619" nodeId="47"/>
+        <TransformGroup name="height" translation="0.508168 0 0.75615" nodeId="48"/>
+      </TransformGroup>
+      <Shape name="exactFillRootNode" shapeId="12" static="true" trigger="true" collisionFilterGroup="0x40000000" collisionFilterMask="0x20000000" nodeId="54" castsShadows="false" receiveShadows="false" nonRenderable="true" materialIds="55"/>
+    </Shape>
+  </Scene>
+
+</i3D>

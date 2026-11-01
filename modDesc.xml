@@ -1,0 +1,174 @@
+<?xml version='1.0' encoding='utf-8'?>
+<modDesc descVersion="110">
+    <author>Derwen Modding</author>
+    <contributor>Credit for the Watson Trough model: Second Chance Gaming</contributor>
+    <version>0.1.22.37</version>
+    <title>
+        <en>Freeform Pastures</en>
+    </title>
+    <description>
+        <en>Freeform Pastures lets sheep and cows graze inside ordinary player-built fences, including multifruit alfalfa/lucerne pasture. Drive a compatible livestock trailer into any secure owned enclosure on owned land, including woodland or bare ground, close the gate and use the normal R action to unload. The mod detects the fence polygon automatically, checks land ownership and calculates available grass, meadow, alfalfa/lucerne and woodland browse with smoothly changing monthly seasonal availability, builds a temporary animal navigation area, preserves basegame and Realistic Livestock animal identity, consumes and visibly grazes the pasture, and monitors the gate while animals are present. Return with an empty livestock trailer to load the same animals again. Opening the gate pauses grazing until the enclosure is secure. Planted-grass and multifruit alfalfa/lucerne field grazing are also supported, with sheep removing weeds at a grazing patch before the crop is visually grazed so weed control is prioritised over yield impact.</en>    </description>
+    <iconFilename>icon_FreeformPastures.dds</iconFilename>
+    <multiplayer supported="true" />
+    <extraSourceFiles>
+        <sourceFile filename="scripts/shared/DerwenFarmingAPI.lua" />
+        <sourceFile filename="scripts/events/FreeformFeedRingSetActiveEvent.lua" />
+        <sourceFile filename="scripts/FreeformFeedRingActivatable.lua" />
+        <sourceFile filename="scripts/events/FreeformWaterTroughSetActiveEvent.lua" />
+        <sourceFile filename="scripts/FreeformWaterTroughActivatable.lua" />
+        <sourceFile filename="scripts/integration/DerwenWeatherDemandAdapter.lua" />
+        <sourceFile filename="scripts/integration/FreeformRLRMLifecycle.lua" />
+        <sourceFile filename="scripts/integration/FreeformRLRMUIBridge.lua" />
+        <sourceFile filename="scripts/DerwenFieldPastures.lua" />
+        <sourceFile filename="scripts/integration/DerwenFarmingIntegration.lua" />
+        <sourceFile filename="scripts/DerwenHerdingBridge.lua" />
+    </extraSourceFiles>
+    <specializations>
+        <specialization name="freeformFeedRing" className="FreeformFeedRing" filename="scripts/FreeformFeedRing.lua" />
+        <specialization name="freeformWaterTrough" className="FreeformWaterTrough" filename="scripts/FreeformWaterTrough.lua" />
+    </specializations>
+    <vehicleTypes>
+        <type name="freeformFeedRing" parent="base" className="Vehicle" filename="$dataS/scripts/vehicles/Vehicle.lua">
+            <specialization name="fillUnit" />
+            <specialization name="freeformFeedRing" />
+        </type>
+        <type name="freeformWaterTrough" parent="base" className="Vehicle" filename="$dataS/scripts/vehicles/Vehicle.lua">
+            <specialization name="fillUnit" />
+            <specialization name="freeformWaterTrough" />
+        </type>
+    </vehicleTypes>
+    <storeItems>
+        <storeItem xmlFilename="ringFeeder.xml" />
+        <storeItem xmlFilename="watsonTrough.xml" />
+        <storeItem xmlFilename="tarterTrough.xml" />
+    </storeItems>
+    <inputBinding>
+        <actionBinding action="DerwenFieldPasturesAction">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_r" />
+        </actionBinding>
+        <actionBinding action="DerwenFieldPasturesPreviousAnimalType">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_comma" />
+        </actionBinding>
+        <actionBinding action="DerwenFieldPasturesNextAnimalType">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_period" />
+        </actionBinding>
+    </inputBinding>
+    <actions>
+        <action name="DerwenFieldPasturesAction" />
+        <action name="DerwenFieldPasturesPreviousAnimalType" />
+        <action name="DerwenFieldPasturesNextAnimalType" />
+    </actions>
+    <l10n>
+        <text name="input_DerwenFieldPasturesAction">
+            <en>Freeform Pastures action</en>
+        </text>
+        <text name="input_DerwenFieldPasturesPreviousAnimalType">
+            <en>Previous pasture animal type</en>
+        </text>
+        <text name="input_DerwenFieldPasturesNextAnimalType">
+            <en>Next pasture animal type</en>
+        </text>
+        <text name="fp_settings_header">
+            <en>Freeform Pastures</en>
+        </text>
+        <text name="fp_settings_fieldBenefit_label">
+            <en>Freeform Pastures field benefit</en>
+        </text>
+        <text name="fp_settings_fieldBenefit_tooltip">
+            <en>Controls how strongly grazing adds a field fertiliser benefit. Available feed, animal intake and visible forage grazing are unchanged.</en>
+        </text>
+        <text name="fp_settings_fieldBenefit_normal">
+            <en>Normal</en>
+        </text>
+        <text name="fp_settings_fieldBenefit_double">
+            <en>Double</en>
+        </text>
+        <text name="fp_settings_fieldBenefit_quadruple">
+            <en>Quadruple</en>
+        </text>
+        <text name="fp_hud_title_paddock">
+            <en>Freeform Pasture</en>
+        </text>
+        <text name="fp_hud_title_field">
+            <en>Freeform Grass Pasture</en>
+        </text>
+        <text name="fp_hud_title_alfalfa">
+            <en>Freeform Alfalfa Pasture</en>
+        </text>
+        <text name="fp_hud_title_lucerne">
+            <en>Freeform Lucerne Pasture</en>
+        </text>
+        <text name="fp_hud_animals">
+            <en>Animals</en>
+        </text>
+        <text name="fp_hud_available_food">
+            <en>Available food</en>
+        </text>
+        <text name="fp_hud_food_remaining">
+            <en>Food remaining</en>
+        </text>
+        <text name="fp_hud_grass_food">
+            <en>Ground forage</en>
+        </text>
+        <text name="fp_hud_browse_food">
+            <en>Browse</en>
+        </text>
+        <text name="fp_hud_status">
+            <en>Status</en>
+        </text>
+        <text name="fp_hud_gate">
+            <en>Gate</en>
+        </text>
+        <text name="fp_hud_status_grazing">
+            <en>Grazing</en>
+        </text>
+        <text name="fp_hud_status_paused">
+            <en>Paused</en>
+        </text>
+        <text name="fp_hud_status_depleted">
+            <en>Food depleted</en>
+        </text>
+        <text name="fp_hud_gate_secure">
+            <en>Secure</en>
+        </text>
+        <text name="fp_hud_gate_open">
+            <en>Open</en>
+        </text>
+        <text name="fp_hud_sheep_single">
+            <en>sheep</en>
+        </text>
+        <text name="fp_hud_sheep_plural">
+            <en>sheep</en>
+        </text>
+        <text name="fp_hud_unit_litre">
+            <en>l</en>
+        </text>
+        <text name="function_RingFeeder">
+            <en>Provides supplementary feed to an active Freeform pasture</en>
+        </text>
+        <text name="fp_action_activate_feed_ring">
+            <en>Activate feed ring</en>
+        </text>
+        <text name="fp_action_deactivate_feed_ring">
+            <en>Deactivate feed ring</en>
+        </text>
+        <text name="fp_hud_ring_feed">
+            <en>Ring feeder</en>
+        </text>
+        <text name="function_WaterTrough">
+            <en>Provides stored drinking water to an active Freeform pasture</en>
+        </text>
+        <text name="fp_action_activate_water_trough">
+            <en>Activate water trough</en>
+        </text>
+        <text name="fp_action_deactivate_water_trough">
+            <en>Deactivate water trough</en>
+        </text>
+        <text name="fp_hud_water_trough">
+            <en>Water trough</en>
+        </text>
+        <text name="fp_hud_straw_bedding">
+            <en>Bedding</en>
+        </text>
+    </l10n>
+</modDesc>
