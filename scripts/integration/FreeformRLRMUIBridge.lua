@@ -71,6 +71,9 @@ local function fpUiBuildPastureDisplay(proxy)
     local animalTypeIndex = tonumber(proxy.fpAnimalTypeIndex)
     local isCow = AnimalType ~= nil and AnimalType.COW ~= nil
         and animalTypeIndex == tonumber(AnimalType.COW)
+    local isAlpaca = type(manager.isAlpacaType) == "function" and manager:isAlpacaType(animalTypeIndex)
+    local groundOnly = isCow or isAlpaca
+    local demandUnknown = isAlpaca and (type(manager.hasVerifiedAlpacaDemand) ~= "function" or not manager:hasVerifiedAlpacaDemand(session))
 
     local mixed = false
     if type(manager.isMixedSpeciesSession) == "function" then
@@ -79,19 +82,21 @@ local function fpUiBuildPastureDisplay(proxy)
     end
 
     local foodPercent
-    if isCow then
+    if groundOnly then
         foodPercent = groundCapacity > 0 and fpUiClamp01(groundValue / groundCapacity) or 0
     else
         foodPercent = fpUiClamp01((tonumber(session.feedPercent) or 0) / 100)
     end
 
-    local relevantFood = isCow and groundValue or (groundValue + browseValue + ringValue)
+    local relevantFood = groundOnly and groundValue or (groundValue + browseValue + ringValue)
     local isPaused = session.grazingPausedByGate == true
     local waterDemand = math.max(0, tonumber(session.dailyWaterDemandLitres) or 0)
     local waterUnavailable = waterDemand > 0 and (waterCount <= 0 or waterValue <= 0.01)
 
     local statusText
-    if isPaused then
+    if demandUnknown then
+        statusText = "Native alpaca demand unavailable; paused"
+    elseif isPaused then
         statusText = fpUiText("fp_hud_status_paused", "Paused")
     elseif relevantFood <= 0.01 then
         statusText = fpUiText("fp_hud_status_depleted", "Food depleted")
@@ -99,6 +104,8 @@ local function fpUiBuildPastureDisplay(proxy)
         statusText = "Water unavailable"
     elseif mixed then
         statusText = "Mixed grazing"
+    elseif isAlpaca then
+        statusText = "Alpaca grazing"
     elseif isCow then
         statusText = "Cattle grazing"
     else
@@ -120,6 +127,9 @@ local function fpUiBuildPastureDisplay(proxy)
 
     return {
         isCow = isCow,
+        isAlpaca = isAlpaca,
+        groundOnly = groundOnly,
+        demandUnknown = demandUnknown,
         mixed = mixed,
         groundValue = groundValue,
         groundCapacity = groundCapacity,
@@ -204,6 +214,7 @@ local function fpUiAnimalTypeLabel(animalTypeIndex)
     if AnimalType ~= nil then
         if AnimalType.SHEEP ~= nil and tonumber(animalTypeIndex) == tonumber(AnimalType.SHEEP) then return "Sheep / Goats" end
         if AnimalType.COW ~= nil and tonumber(animalTypeIndex) == tonumber(AnimalType.COW) then return "Cattle" end
+        if AnimalType.ALPACA ~= nil and tonumber(animalTypeIndex) == tonumber(AnimalType.ALPACA) then return "Alpacas" end
         if AnimalType.PIG ~= nil and tonumber(animalTypeIndex) == tonumber(AnimalType.PIG) then return "Pigs" end
         if AnimalType.HORSE ~= nil and tonumber(animalTypeIndex) == tonumber(AnimalType.HORSE) then return "Horses" end
         if AnimalType.CHICKEN ~= nil and tonumber(animalTypeIndex) == tonumber(AnimalType.CHICKEN) then return "Chickens" end
@@ -249,6 +260,8 @@ local function fpUiCreateProxy(session, animalTypeIndex)
     local proxy = {
         fpIsFreeformPastureUIProxy = true,
         fpSession = session,
+        fpManager = FreeformRLRMUIBridge.manager,
+        fpAssessmentSiteId = session ~= nil and session.assessmentSiteId or nil,
         fpAnimalTypeIndex = animalTypeIndex,
         ownerFarmId = tonumber(session ~= nil and session.farmId) or 0,
         isServer = g_server ~= nil,
@@ -372,14 +385,14 @@ local function fpUiCreateProxy(session, animalTypeIndex)
             disabled = false
         }
 
-        local statusGood = not display.isPaused and not display.waterUnavailable
+        local statusGood = not display.demandUnknown and not display.isPaused and not display.waterUnavailable
             and display.statusText ~= fpUiText("fp_hud_status_depleted", "Food depleted")
         infos[#infos + 1] = {
             title = fpUiText("fp_hud_status", "Status"),
             valueText = display.statusText,
             value = statusGood and 1 or 0,
             ratio = statusGood and 1 or 0,
-            disabled = false
+            disabled = display.demandUnknown == true
         }
 
         if display.gateVisible then
@@ -424,7 +437,7 @@ local function fpUiCreateProxy(session, animalTypeIndex)
 
         -- Sheep/goats can browse and use the physical ring feeder. Cattle currently
         -- consume ground forage only, including when sharing a mixed pasture.
-        if not display.isCow then
+        if not display.groundOnly then
             if display.browseCapacity > 0.01 or display.browseValue > 0.01 then
                 addFoodRow(fpUiText("fp_hud_browse_food", "Browse"),
                     display.browseValue, display.browseCapacity)
@@ -493,6 +506,7 @@ local function fpUiGetProxy(session, animalTypeIndex)
         FreeformRLRMUIBridge.proxies[key] = proxy
     else
         proxy.fpSession = session
+        proxy.fpAssessmentSiteId = session ~= nil and session.assessmentSiteId or nil
         proxy.fpAnimalTypeIndex = animalTypeIndex
         proxy.ownerFarmId = tonumber(session ~= nil and session.farmId) or 0
         proxy.isServer = g_server ~= nil
@@ -513,6 +527,8 @@ function FreeformRLRMUIBridge.getInfoProxiesForFarm(manager, farmId)
             for _, animalTypeIndex in ipairs(fpUiGetSessionAnimalTypes(session)) do
                 local key = fpUiProxyKey(session, animalTypeIndex)
                 local proxy = fpUiGetProxy(session, animalTypeIndex)
+                proxy.fpManager = manager
+                proxy.fpAssessmentSiteId = session.assessmentSiteId
                 liveKeys[key] = true
                 result[#result + 1] = proxy
             end
