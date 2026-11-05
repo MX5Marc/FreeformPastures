@@ -1,7 +1,7 @@
 DerwenFieldPastures = DerwenFieldPastures or {}
 
 DerwenFieldPastures.MOD_NAME = "FS25_FreeformPastures"
-DerwenFieldPastures.VERSION = "0.1.22.37"
+DerwenFieldPastures.VERSION = "0.1.24.2"
 DerwenFieldPastures.transferProviderId = "FreeformPastures.transfer"
 DerwenFieldPastures.DEBUG = false
 DerwenFieldPastures.GRAZE_INTERVAL_MS = 10000
@@ -2133,6 +2133,35 @@ local function getAnimalTypeIndexFromCluster(cluster, fallbackAnimalType)
     return AnimalType ~= nil and AnimalType.SHEEP or nil
 end
 
+-- ALPACA is registered dynamically by the DLC/map, never a fixed numeric index.
+function DerwenFieldPastures:getAlpacaTypeIndex()
+    local system = g_currentMission ~= nil and g_currentMission.animalSystem or nil
+    if system ~= nil and type(system.getTypeIndexByName) == "function" then
+        local ok, index = pcall(system.getTypeIndexByName, system, "ALPACA")
+        if ok then return tonumber(index) end
+        return nil
+    end
+    return AnimalType ~= nil and tonumber(AnimalType.ALPACA) or nil
+end
+
+function DerwenFieldPastures:isAlpacaType(animalTypeIndex)
+    local alpaca = self:getAlpacaTypeIndex()
+    return alpaca ~= nil and tonumber(animalTypeIndex) == alpaca
+end
+
+function DerwenFieldPastures:hasVerifiedAlpacaDemand(session)
+    if session == nil or session.alpacaDemandAvailable ~= true then return false end
+    for _, key in ipairs({"dailyFoodDemandLitres", "dailyWaterDemandLitres"}) do
+        local value = tonumber(session[key])
+        if value == nil or value ~= value or value <= 0 or value >= math.huge then return false end
+    end
+    return true
+end
+
+function DerwenFieldPastures:isAlpacaSession(session)
+    return session ~= nil and self:isAlpacaType(self:getSessionAnimalTypeIndex(session))
+end
+
 function DerwenFieldPastures:isSupportedPastureAnimalTypeIndex(animalTypeIndex)
     animalTypeIndex = tonumber(animalTypeIndex)
     if animalTypeIndex == nil or AnimalType == nil then
@@ -2144,7 +2173,7 @@ function DerwenFieldPastures:isSupportedPastureAnimalTypeIndex(animalTypeIndex)
     if AnimalType.COW ~= nil and animalTypeIndex == tonumber(AnimalType.COW) then
         return true
     end
-    return false
+    return self:isAlpacaType(animalTypeIndex)
 end
 
 function DerwenFieldPastures:getClusterAnimalTypeIndex(cluster)
@@ -2156,6 +2185,7 @@ end
 function DerwenFieldPastures:getSessionSpeciesCounts(session)
     local sheepCount = 0
     local cattleCount = 0
+    local alpacaCount = 0
     local totalCount = 0
     local otherCount = 0
     for _, cluster in ipairs(session ~= nil and session.storedClusters or {}) do
@@ -2172,24 +2202,36 @@ function DerwenFieldPastures:getSessionSpeciesCounts(session)
             sheepCount = sheepCount + count
         elseif AnimalType ~= nil and AnimalType.COW ~= nil and tonumber(typeIndex) == tonumber(AnimalType.COW) then
             cattleCount = cattleCount + count
+        elseif self:isAlpacaType(typeIndex) then
+            alpacaCount = alpacaCount + count
         else
             otherCount = otherCount + count
         end
     end
-    return sheepCount, cattleCount, totalCount, otherCount
+    return sheepCount, cattleCount, totalCount, otherCount, alpacaCount
 end
 
 function DerwenFieldPastures:refreshSessionSpeciesState(session)
     if session == nil then return 0, 0, 0 end
-    local sheepCount, cattleCount, totalCount = self:getSessionSpeciesCounts(session)
+    local sheepCount, cattleCount, totalCount, otherCount, alpacaCount = self:getSessionSpeciesCounts(session)
+    session.alpacaAnimalCount = alpacaCount
     session.sheepAnimalCount = sheepCount
     session.cattleAnimalCount = cattleCount
     session.sheepCount = totalCount -- legacy/network field: total animals in the pasture
-    session.isMixedSpecies = sheepCount > 0 and cattleCount > 0
+    session.isMixedSpecies = (sheepCount > 0 and cattleCount > 0)
+        or (alpacaCount > 0 and totalCount ~= alpacaCount)
 
     if session.isMixedSpecies then
         session.animalTypeIndex = nil
         session.storedAnimalType = nil
+    elseif alpacaCount > 0 then
+        session.animalTypeIndex = self:getAlpacaTypeIndex()
+        for _, cluster in ipairs(session.storedClusters or {}) do
+            if self:isAlpacaType(self:getClusterAnimalTypeIndex(cluster)) then
+                session.storedAnimalType = getAnimalTypeFromCluster(cluster)
+                break
+            end
+        end
     elseif cattleCount > 0 and AnimalType ~= nil and AnimalType.COW ~= nil then
         session.animalTypeIndex = AnimalType.COW
         for _, cluster in ipairs(session.storedClusters or {}) do
@@ -2216,8 +2258,9 @@ end
 function DerwenFieldPastures:isMixedSpeciesSession(session)
     if session == nil then return false end
     if session.isMixedSpecies ~= nil then return session.isMixedSpecies == true end
-    local sheepCount, cattleCount = self:getSessionSpeciesCounts(session)
-    session.isMixedSpecies = sheepCount > 0 and cattleCount > 0
+    local sheepCount, cattleCount, totalCount, _, alpacaCount = self:getSessionSpeciesCounts(session)
+    session.isMixedSpecies = (sheepCount > 0 and cattleCount > 0)
+        or (alpacaCount > 0 and totalCount ~= alpacaCount)
     return session.isMixedSpecies
 end
 
@@ -2235,6 +2278,7 @@ function DerwenFieldPastures:isCowSession(session)
 end
 
 function DerwenFieldPastures:getAnimalLabelForType(animalTypeIndex, count)
+    if self:isAlpacaType(animalTypeIndex) then return tonumber(count) == 1 and "alpaca" or "alpacas" end
     animalTypeIndex = tonumber(animalTypeIndex)
     count = math.max(0, math.floor(tonumber(count) or 0))
     if AnimalType ~= nil and AnimalType.COW ~= nil and animalTypeIndex == tonumber(AnimalType.COW) then
@@ -2273,6 +2317,7 @@ end
 
 local function createNativeVisualPlaceableProxy(animalTypeIndex, ownerFarmId)
     local proxy = {
+        fpIsFreeformPastureVisualProxy = true,
         animalTypeIndex = animalTypeIndex,
         ownerFarmId = tonumber(ownerFarmId) or 0,
         spec_husbandryAnimals = {
@@ -5181,11 +5226,12 @@ local function getFieldPasturesXMLSchema()
 
     reg(XMLValueType.STRING, "fieldPastures#version")
     reg(XMLValueType.INT, "fieldPastures#sessionCount")
+    reg(XMLValueType.INT, "fieldPastures#assessmentSiteSerial")
     reg(XMLValueType.FLOAT, "fieldPastures#benefitMultiplier")
 
     local base = "fieldPastures.session(?)"
     local stringFields = {
-        "locationType", "fruitName", "spwProfileId",
+        "locationType", "fruitName", "spwProfileId", "assessmentSiteId",
         "vegetationBushLayers", "vegetationUnresolvedBushLayers", "sourceTrailerName"
     }
     local intFields = {
@@ -5690,6 +5736,8 @@ end
 
 function DerwenFieldPastures:saveToXMLFile(xmlFile, key, usedModNames)
     key = key or "fieldPastures"
+    if self.ensureAssessmentSiteIds then self:ensureAssessmentSiteIds() end
+    xmlSetValueSafe(xmlFile, key .. "#assessmentSiteSerial", self.assessmentSiteSerial or 0)
 
     local sessionCount = 0
     for _, _ in pairs(self.sessions) do
@@ -5704,6 +5752,7 @@ function DerwenFieldPastures:saveToXMLFile(xmlFile, key, usedModNames)
     for _, session in pairs(self.sessions) do
         local sKey = string.format("%s.session(%d)", key, i)
         xmlSetValueSafe(xmlFile, sKey .. "#fieldId", session.fieldId or 0)
+        xmlSetValueSafe(xmlFile, sKey .. "#assessmentSiteId", session.assessmentSiteId or "")
         xmlSetValueSafe(xmlFile, sKey .. "#locationType", tostring(session.locationType or "field"))
         xmlSetValueSafe(xmlFile, sKey .. "#paddockId", session.paddockId or 0)
         xmlSetValueSafe(xmlFile, sKey .. "#totalAreaSqm", session.totalAreaSqm or ((session.areaHa or 0) * 10000))
@@ -5857,6 +5906,7 @@ function DerwenFieldPastures:loadFromXMLFile(xmlFile, key)
     key = key or "fieldPastures"
 
     local previousVersion = xmlGetValueSafe(xmlFile, key .. "#version", "none")
+    self.assessmentSiteSerial = math.max(tonumber(self.assessmentSiteSerial) or 0, tonumber(xmlGetValueSafe(xmlFile, key .. "#assessmentSiteSerial", 0)) or 0)
     local sessionCount = xmlGetValueSafe(xmlFile, key .. "#sessionCount", 0)
     setBenefitMultiplier(xmlGetValueSafe(xmlFile, key .. "#benefitMultiplier", self.benefitMultiplier or self.DEFAULT_BENEFIT_MULTIPLIER))
 
@@ -5875,6 +5925,7 @@ function DerwenFieldPastures:loadFromXMLFile(xmlFile, key)
             local locationType = xmlGetValueSafe(xmlFile, sKey .. "#locationType", fieldId < 0 and "paddock" or "field")
             local session = {
                 fieldId = fieldId,
+                assessmentSiteId = xmlGetValueSafe(xmlFile, sKey .. "#assessmentSiteId", ""),
                 locationType = locationType,
                 isPaddock = locationType == "paddock" or fieldId < 0,
                 paddockId = toNumber(xmlGetValueSafe(xmlFile, sKey .. "#paddockId", math.abs(fieldId)), math.abs(fieldId)),
@@ -6193,6 +6244,7 @@ function DerwenFieldPastures:clearPersistentSessions(reason, clearMemory)
 
     xmlFile:setString("fieldPastures#version", self.VERSION)
     xmlFile:setInt("fieldPastures#sessionCount", 0)
+    xmlFile:setInt("fieldPastures#assessmentSiteSerial", self.assessmentSiteSerial or 0)
     xmlFile:setFloat("fieldPastures#benefitMultiplier", getBenefitMultiplier())
     local saved = xmlFile:save(false, true)
     xmlFile:delete()
@@ -8994,7 +9046,9 @@ function DerwenFieldPastures.fpInfoHudBuildLines(manager, session)
         return lines
     end
 
-    if manager:isCowSession(session) then
+    if manager:isCowSession(session) or manager:isAlpacaSession(session) then
+        local alpaca = manager:isAlpacaSession(session)
+        local demandUnknown = alpaca and not manager:hasVerifiedAlpacaDemand(session)
         manager:ensureSessionFoodPools(session)
         local groundCapacity = math.max(0, tonumber(session.grassFeedLitres) or 0)
         local groundRemaining = math.max(0, tonumber(session.remainingGrassFeedLitres) or 0)
@@ -9006,8 +9060,10 @@ function DerwenFieldPastures.fpInfoHudBuildLines(manager, session)
         local dailyWaterUsed = math.max(0, tonumber(session.dailyWaterUsedLitres) or 0)
         local waterUnavailable = dailyWaterDemand > 0 and ((tonumber(waterTroughSnapshot.troughCount) or 0) <= 0 or (tonumber(waterTroughSnapshot.currentLitres) or 0) <= 0.01)
         local isPaused = session.grazingPausedByGate == true
-        local statusText = "Cattle grazing"
-        if isPaused then
+        local statusText = alpaca and "Alpaca grazing" or "Cattle grazing"
+        if demandUnknown then
+            statusText = "Native alpaca demand unavailable; paused"
+        elseif isPaused then
             statusText = DerwenFieldPastures.fpInfoHudText("fp_hud_status_paused", "Paused")
         elseif groundRemaining <= 0.01 then
             statusText = DerwenFieldPastures.fpInfoHudText("fp_hud_status_depleted", "Food depleted")
@@ -9036,13 +9092,13 @@ function DerwenFieldPastures.fpInfoHudBuildLines(manager, session)
                 accentuate = groundPercent <= 10
             },
             {
-                title = "Daily cattle demand",
-                text = string.format("%s / %s", DerwenFieldPastures.fpInfoHudFormatVolume(dailyUsed), DerwenFieldPastures.fpInfoHudFormatVolume(dailyDemand)),
+                title = alpaca and "Daily alpaca demand" or "Daily cattle demand",
+                text = demandUnknown and "Unavailable" or string.format("%s / %s", DerwenFieldPastures.fpInfoHudFormatVolume(dailyUsed), DerwenFieldPastures.fpInfoHudFormatVolume(dailyDemand)),
                 accentuate = dailyDemand > 0 and dailyUsed + 0.01 < dailyDemand and groundRemaining <= 0.01
             },
             {
                 title = "Daily water demand",
-                text = string.format("%s / %s", DerwenFieldPastures.fpInfoHudFormatVolume(dailyWaterUsed), DerwenFieldPastures.fpInfoHudFormatVolume(dailyWaterDemand)),
+                text = demandUnknown and "Unavailable" or string.format("%s / %s", DerwenFieldPastures.fpInfoHudFormatVolume(dailyWaterUsed), DerwenFieldPastures.fpInfoHudFormatVolume(dailyWaterDemand)),
                 accentuate = waterUnavailable
             }
         }
@@ -9303,9 +9359,97 @@ function DerwenFieldPastures:getWeatherDemandSnapshot(session)
     return snapshot
 end
 
+-- No sheep constants, age/sex multipliers or partial-demand totals for alpacas.
+-- RLRM Animal:getInput is litres/hour; native subtype input curves are litres/day.
+function DerwenFieldPastures:getAlpacaDailyInputDemand(session, inputType)
+    local total = 0
+    for _, animal in ipairs(session ~= nil and session.storedClusters or {}) do
+        if not self:isAlpacaType(self:getClusterAnimalTypeIndex(animal)) then return nil, "Alpacas require an alpaca-only pasture" end
+        local count = tonumber(getClusterAnimalCount(animal))
+        if count == nil or count ~= count or count <= 0 or count == math.huge then return nil, "Alpaca stock count unavailable" end
+        local daily
+        if type(animal.getInput) == "function" then
+            local ok, value = pcall(animal.getInput, animal, inputType)
+            value = tonumber(value)
+            if ok and value ~= nil and value == value and value > 0 and value < math.huge then daily = value * 24 end
+        end
+        if daily == nil then
+            local subtype = type(animal.subType) == "table" and animal.subType or nil
+            if type(animal.getSubType) == "function" then
+                local ok, value = pcall(animal.getSubType, animal)
+                if ok then subtype = value end
+            end
+            local system = g_currentMission ~= nil and g_currentMission.animalSystem or nil
+            if subtype == nil and system ~= nil and type(system.getSubTypeByIndex) == "function" and animal.subTypeIndex ~= nil then
+                local ok, value = pcall(system.getSubTypeByIndex, system, animal.subTypeIndex)
+                if ok then subtype = value end
+            end
+            local curve = type(subtype) == "table" and type(subtype.input) == "table" and subtype.input[inputType] or nil
+            local age = tonumber(animal.age) or 0
+            if type(animal.getAge) == "function" then
+                local ok, value = pcall(animal.getAge, animal)
+                if ok and tonumber(value) ~= nil then age = tonumber(value) end
+            end
+            if curve ~= nil and type(curve.get) == "function" then
+                local ok, value = pcall(curve.get, curve, age)
+                value = tonumber(value)
+                if ok and value ~= nil and value == value and value > 0 and value < math.huge then daily = value end
+            end
+        end
+        if daily == nil then return nil, "Native alpaca " .. tostring(inputType) .. " demand unavailable; grazing paused" end
+        total = total + daily * count
+        if total ~= total or total == math.huge then return nil, "Alpaca demand exceeds supported range" end
+    end
+    if total <= 0 then return nil, "No alpacas with verified native demand" end
+    return total, "native alpaca " .. tostring(inputType) .. " demand"
+end
+
+function DerwenFieldPastures:validateAlpacaTransfer(session, clusters)
+    local incoming, incomingReason = self:getClusterListAnimalTypeIndex(clusters)
+    if incoming == nil then return false, incomingReason or "Unsupported incoming animal types" end
+    local alpaca = self:isAlpacaType(incoming)
+    local hasAlpacas = false
+    for _, animal in ipairs(session ~= nil and session.storedClusters or {}) do
+        local isAlpaca = self:isAlpacaType(self:getClusterAnimalTypeIndex(animal))
+        hasAlpacas = hasAlpacas or isAlpaca
+        if isAlpaca ~= alpaca then return false, "Alpacas require an alpaca-only pasture; mixed transfers are not supported" end
+    end
+    if not alpaca and not hasAlpacas then return true end
+    local system = g_currentMission ~= nil and g_currentMission.animalSystem or nil
+    local ok, animalType = pcall(function() return system:getTypeByIndex(incoming) end)
+    local attrs = ok and type(animalType) == "table" and animalType.navMeshAgentAttributes or nil
+    if type(animalType) ~= "table" or type(animalType.configFilename) ~= "string" or animalType.configFilename == ""
+        or type(attrs) ~= "table" then return false, "Native alpaca visual configuration unavailable" end
+    for _, key in ipairs({"height", "radius", "maxClimbMeters", "maxSlope"}) do
+        local value = tonumber(attrs[key])
+        if value == nil or value ~= value or value < 0 or value == math.huge
+            or ((key == "height" or key == "radius") and value == 0) then return false, "Native alpaca navigation configuration unavailable" end
+    end
+    if AnimalClusterHusbandry == nil or type(AnimalClusterHusbandry.new) ~= "function"
+        or type(createAnimalHusbandry) ~= "function" or type(createNavMesh) ~= "function"
+        or type(buildNavMeshFromContour) ~= "function" or type(getNavMeshSurfaceArea) ~= "function"
+        or (g_terrainNode == nil and (g_currentMission == nil or g_currentMission.terrainRootNode == nil)) then
+        return false, "Native alpaca visual/navigation APIs unavailable"
+    end
+    local area = tonumber(animalType.sqmPerAnimal)
+    if area == nil or area ~= area or area <= 0 or area == math.huge then return false, "Native alpaca pasture area unavailable" end
+    local candidate = {storedClusters=clusters}
+    for _, input in ipairs({"food", "water"}) do
+        local demand, reason = self:getAlpacaDailyInputDemand(candidate, input)
+        if demand == nil then return false, reason end
+    end
+    return true
+end
+
 function DerwenFieldPastures:getSessionDailyFoodDemand(session, animalTypeFilter)
     if session == nil then return 0, "none" end
 
+    if self:isAlpacaType(animalTypeFilter) or (animalTypeFilter == nil and self:isAlpacaSession(session)) then
+        local demand, reason = self:getAlpacaDailyInputDemand(session, "food")
+        if demand == nil then return 0, reason end
+        local weather = self:getWeatherDemandSnapshot(session)
+        return demand * math.max(0.80, math.min(1.30, tonumber(weather.foodMultiplier) or 1)), reason
+    end
     local nativeDemand = 0
     local nativeAnimals = 0
     local fallbackDemand = 0
@@ -9402,6 +9546,12 @@ end
 -- sheep water rate is used when native animal data is available.
 function DerwenFieldPastures:getSessionDailyWaterDemand(session)
     if session == nil then return 0, "none" end
+    if self:isAlpacaSession(session) then
+        local demand, reason = self:getAlpacaDailyInputDemand(session, "water")
+        if demand == nil then return 0, reason end
+        local weather = self:getWeatherDemandSnapshot(session)
+        return demand * math.max(0.60, math.min(1.80, tonumber(weather.waterMultiplier) or 1)), reason
+    end
     local total = 0
     local nativeAnimals = 0
 
@@ -9868,8 +10018,16 @@ function DerwenFieldPastures:updateGrazingCapacityMetrics(session)
     local areaHa = math.max(0.01, tonumber(session.areaHa) or ((tonumber(session.forageAreaSqm) or 0) / 10000) or 0.01)
     local baseCapacity = math.max(1, math.floor(areaHa * 40 + 0.5))
     local equivalents = 0
+    local alpaca = self:isAlpacaSession(session)
+    if alpaca then
+        local system = g_currentMission ~= nil and g_currentMission.animalSystem or nil
+        local animalType = system ~= nil and system:getTypeByIndex(self:getAlpacaTypeIndex()) or nil
+        local area = type(animalType) == "table" and tonumber(animalType.sqmPerAnimal) or nil
+        if area == nil or area <= 0 then return end -- unsupported; never sheep capacity fallback
+        baseCapacity = math.max(1, math.floor(areaHa * 10000 / area))
+    end
     for _, cluster in ipairs(session.storedClusters or {}) do
-        equivalents = equivalents + self:getClusterAnimalEquivalent(cluster)
+        equivalents = equivalents + (alpaca and getClusterAnimalCount(cluster) or self:getClusterAnimalEquivalent(cluster))
     end
     if equivalents <= 0 then equivalents = math.max(0, tonumber(session.sheepCount) or 0) end
 
@@ -9878,7 +10036,7 @@ function DerwenFieldPastures:updateGrazingCapacityMetrics(session)
     -- A fixed residual reserve is retained here so the provider can report a neutral
     -- sustainable forage quantity without reproducing welfare formulas.
     local utilisation = 0.70
-    local forageCapacity = math.max(0, tonumber(session.totalFeedLitres) or tonumber(session.baseTotalFeedLitres) or 0)
+    local forageCapacity = math.max(0, tonumber(alpaca and session.grassFeedLitres or session.totalFeedLitres) or tonumber(session.baseTotalFeedLitres) or 0)
     local consumed = math.max(0, tonumber(session.totalConsumedLitres) or 0)
     local sustainableBudget = forageCapacity * utilisation
     local sustainableRemaining = math.max(0, sustainableBudget - consumed)
@@ -9914,7 +10072,7 @@ function DerwenFieldPastures:updateGrazingCapacityMetrics(session)
     end
     session.recommendedMaxAnimals = baseCapacity
     session.physicalStockingRatio = stockingLoad
-    session.groundPressure = stockingLoad
+    session.groundPressure = stockingLoad * (alpaca and 0.75 or 1) -- explicit padded-foot gameplay calibration
     session.foragePressure = math.max(0, math.min(1.6, foragePressure))
     session.grazingPressure = math.max(session.groundPressure, session.foragePressure)
 end
@@ -9982,6 +10140,7 @@ function DerwenFieldPastures:buildPastureWelfareFacts(session)
     end
     return {
         farmId = session.farmId,
+        animalTypeIndex = session.animalTypeIndex,
         fieldId = session.fieldId,
         paddockId = session.paddockId,
         isPaddock = session.isPaddock,
@@ -10111,7 +10270,7 @@ function DerwenFieldPastures:syncPastureWelfareSession(session, applyCapacity)
 
     self:applyPastureWelfareSnapshot(session, snapshot)
 
-    if applyCapacity == true and session.spwCapacityApplied ~= true and type(snapshot) == "table" then
+    if applyCapacity == true and not self:isAlpacaSession(session) and session.spwCapacityApplied ~= true and type(snapshot) == "table" then
         self:ensureSessionFoodPools(session)
         local factor = math.max(0.10, math.min(1, tonumber(snapshot.capacityFactor) or 1))
         local allowedGrass = math.max(0, (tonumber(session.baseGrassFeedLitres) or 0) * factor)
@@ -11061,11 +11220,150 @@ function DerwenFieldPastures:processCattleGrazingTick(session, intervalMs, nutri
     dbg("Cattle graze tick %s gameHours=%.3f paused=%s food=%.3f/%.3fL today=%.1f/%.1fL groundRemaining=%.1fL foodFactor=%.0f%% water=%.3f/%.3fL waterFactor=%.0f%% foodSource=%s waterSource=%s", getSessionLocationText(session), hours, tostring(nutritionPaused), consumed, requested, session.dailyIntakeUsedLitres or 0, dailyCap, groundRemaining, intakeRatio * 100, waterConsumed or 0, waterRequested or 0, (waterSupplyFactor or 1) * 100, tostring(demandSource), tostring(session.dailyWaterDemandSource or "none"))
 end
 
+function DerwenFieldPastures:processAlpacaGrazingTick(session, intervalMs, nutritionPaused)
+    if session == nil then return end
+
+    self:syncPastureWelfareSession(session, false)
+    session.alpacaDemandAvailable = select(1, self:getAlpacaDailyInputDemand(session, "food")) ~= nil
+        and select(1, self:getAlpacaDailyInputDemand(session, "water")) ~= nil
+    if not session.alpacaDemandAvailable then
+        session.alpacaDemandReason = "Native alpaca food/water demand unavailable; resource consumption paused"
+        session.dailyFoodDemandLitres = 0
+        session.dailyWaterDemandLitres = 0
+        session.dailyFoodDemandSource = session.alpacaDemandReason
+        session.dailyWaterDemandSource = session.alpacaDemandReason
+        session.lastFoodSupplyFactor = nil
+        session.lastWaterSupplyFactor = nil
+        session.lastAnimalFactor = 1
+        if session.alpacaDemandWarningShown ~= true then
+            session.alpacaDemandWarningShown = true
+            logWarning("%s: %s", getSessionLocationText(session), session.alpacaDemandReason)
+            showWarningMessage("Freeform Pastures: " .. session.alpacaDemandReason)
+        end
+        return
+    end
+    session.alpacaDemandReason = nil
+    session.alpacaDemandWarningShown = false
+    session.alpacaTransferOnly = false
+    session.alpacaGrazingEnabled = true
+    session.lastAnimalFactor = 1
+
+    self:applySeasonalAvailability(session, session.seasonalAvailabilityInitialised ~= true)
+    self:ensureSessionFoodPools(session)
+    nutritionPaused = nutritionPaused == true
+
+    if not isPaddockSession(session) and session.originX ~= nil and session.originZ ~= nil and isMapReadyForFieldQueries() then
+        local currentFruitTypeIndex, currentFruitName, currentGrowthState = getFruitInfoAtWorldPosition(session.originX, session.originZ)
+        local allowed, reason = validateGrazingWindow(currentFruitName, currentGrowthState, currentFruitTypeIndex)
+        if not allowed and session.invalidWindowWarningShown ~= true then
+            session.invalidWindowWarningShown = true
+            logInfo("%s is no longer in a valid alpaca grazing state. %s Load the alpaca back into a compatible trailer when ready.", getSessionLocationText(session), tostring(reason))
+            showWarningMessage(string.format("Freeform Pastures: %s is no longer in a valid alpaca grazing state. Load alpaca back when ready.", getSessionLocationText(session)))
+        elseif allowed then
+            session.invalidWindowWarningShown = false
+        end
+    end
+
+    local hours = getGrazingElapsedHours(session, intervalMs)
+    local waterConsumed, waterRequested, waterSupplyFactor = self:processWaterTroughConsumption(session, hours, nutritionPaused)
+    local beddingConsumed, beddingRequested, beddingSupplyFactor = self:processStrawConsumption(session, hours)
+    local waterDemand = math.max(0, tonumber(session.dailyWaterDemandLitres) or 0)
+    if session.alpacaWaterDemandLogged ~= true then
+        session.alpacaWaterDemandLogged = true
+        if waterDemand > 0 then
+            logInfo("Alpaca water enabled for %s: native/RLRM demand=%.1f L/day (%s). Physical Freeform water troughs are authoritative; RWSM weather scaling is active. Water supply does not affect alpaca health/welfare in this beta.", getSessionLocationText(session), waterDemand, tostring(session.dailyWaterDemandSource or "native animal demand"))
+        else
+            logWarning("No native/RLRM alpaca water demand could be resolved for %s. Water consumption is paused rather than applying a species fallback.", getSessionLocationText(session))
+        end
+    end
+    if session.alpacaBeddingLogged ~= true then
+        session.alpacaBeddingLogged = true
+        local baseBeddingDemand = math.max(0, tonumber(session.dailyStrawBaseDemandLitres) or 0)
+        local effectiveBeddingDemand = math.max(0, tonumber(session.dailyStrawDemandLitres) or 0)
+        logInfo("Optional alpaca bedding enabled for %s: native/RLRM base wear=%.1f L/day, environmental wear=%.1f L/day (x%.2f). Bedding is optional; zero bedding does not penalise alpaca health/welfare in Freeform.", getSessionLocationText(session), baseBeddingDemand, effectiveBeddingDemand, tonumber(session.beddingWearMultiplier) or 1)
+    end
+    local dayIndex = getFieldPasturesDayIndex()
+    if session.dailyIntakeDayIndex ~= dayIndex then
+        session.dailyIntakeDayIndex = dayIndex
+        session.dailyIntakeUsedLitres = 0
+        session.dailyCapWarningShown = false
+    end
+
+    local dailyCap, demandSource = self:getSessionDailyFoodDemand(session)
+    session.dailyFoodDemandLitres = dailyCap
+    session.dailyFoodDemandSource = demandSource
+
+    if dailyCap <= 0 then
+        session.lastFoodSupplyFactor = nil
+        session.alpacaDemandAvailable = false
+        if session.alpacaFoodDemandWarningShown ~= true then
+            session.alpacaFoodDemandWarningShown = true
+            logWarning("No native/RLRM alpaca food demand could be resolved for %s. Alpaca forage consumption is paused rather than applying a sheep fallback.", getSessionLocationText(session))
+        end
+        return
+    end
+
+    if session.alpacaFoodDemandLogged ~= true then
+        session.alpacaFoodDemandLogged = true
+        logInfo("Alpaca grazing enabled for %s: %d alpaca native/RLRM food demand=%.1f L/day (%s). Ground forage, physical water troughs and optional generic bedding are active; browse, ring feeding, alpaca welfare/health effects, milk and manure remain deferred in this beta.", getSessionLocationText(session), math.max(0, math.floor(tonumber(session.sheepCount) or 0)), dailyCap, tostring(demandSource))
+    end
+
+    local dailyRemaining = math.max(0, dailyCap - (tonumber(session.dailyIntakeUsedLitres) or 0))
+    local requested = math.min(dailyCap * (math.max(0, tonumber(hours) or 0) / 24), dailyRemaining)
+    local consumed = 0
+    if not nutritionPaused then
+        consumed = self:consumeCattleGroundForage(session, requested)
+    end
+
+    session.dailyIntakeUsedLitres = (tonumber(session.dailyIntakeUsedLitres) or 0) + consumed
+    session.totalConsumedLitres = (tonumber(session.totalConsumedLitres) or 0) + consumed
+    session.physicalForageRemainingLitres = math.max(0, tonumber(session.remainingGrassFeedLitres) or 0)
+    session.physicalForageCapacityLitres = math.max(0, tonumber(session.grassFeedLitres) or 0)
+    self:ensureSessionFoodPools(session)
+
+    local intakeRatio = requested > 0 and math.max(0, math.min(1, consumed / requested)) or 1
+    session.lastFoodSupplyFactor = intakeRatio
+    session.lastWelfareAdjustedFoodFactor = intakeRatio
+    session.lastAnimalFactor = 1 -- health/productivity effects deliberately deferred
+
+    local groundCapacity = math.max(0, tonumber(session.grassFeedLitres) or 0)
+    local groundPercent = groundCapacity > 0 and (math.max(0, tonumber(session.remainingGrassFeedLitres) or 0) / groundCapacity) * 100 or 0
+    session.alpacaFeedStatusMessages = session.alpacaFeedStatusMessages or {}
+    for _, threshold in ipairs(FEED_STATUS_THRESHOLDS) do
+        if groundPercent <= threshold and session.alpacaFeedStatusMessages[threshold] ~= true then
+            session.alpacaFeedStatusMessages[threshold] = true
+            showInfoMessage(string.format("Freeform Pastures: alpaca ground forage in %s is below %d%%.", getSessionLocationText(session), threshold))
+            break
+        end
+    end
+    refreshVisualSheepTargets(session)
+
+    if dailyRemaining <= 0 and session.dailyCapWarningShown ~= true then
+        session.dailyCapWarningShown = true
+        dbg("%s alpaca have reached their native/RLRM daily grazing requirement for this game day.", getSessionLocationText(session))
+    end
+
+    local groundRemaining = math.max(0, tonumber(session.remainingGrassFeedLitres) or 0)
+    if groundRemaining <= 0.01 and session.alpacaGroundForageExhaustedMessageShown ~= true then
+        session.alpacaGroundForageExhaustedMessageShown = true
+        logInfo("Ground forage is exhausted in %s for alpaca. Browse and ring-feeder supplements are intentionally not used in this test build.", getSessionLocationText(session))
+        showWarningMessage(string.format("Freeform Pastures: alpaca have exhausted the ground forage in %s.", getSessionLocationText(session)))
+    elseif groundRemaining > 0.01 then
+        session.alpacaGroundForageExhaustedMessageShown = false
+    end
+
+    dbg("Alpaca graze tick %s gameHours=%.3f paused=%s food=%.3f/%.3fL today=%.1f/%.1fL groundRemaining=%.1fL foodFactor=%.0f%% water=%.3f/%.3fL waterFactor=%.0f%% foodSource=%s waterSource=%s", getSessionLocationText(session), hours, tostring(nutritionPaused), consumed, requested, session.dailyIntakeUsedLitres or 0, dailyCap, groundRemaining, intakeRatio * 100, waterConsumed or 0, waterRequested or 0, (waterSupplyFactor or 1) * 100, tostring(demandSource), tostring(session.dailyWaterDemandSource or "none"))
+end
+
 function DerwenFieldPastures:processGrazingTick(session, intervalMs, nutritionPaused)
     if session == nil then
         return
     end
 
+    if self:isAlpacaSession(session) then
+        self:processAlpacaGrazingTick(session, intervalMs, nutritionPaused)
+        return
+    end
     -- Mixed sessions share the pasture environment while keeping species-specific
     -- food rules. Water and optional bedding are shared physical resources.
     if self:isMixedSpeciesSession(session) then
@@ -12414,6 +12712,10 @@ function FreeformPasturesSessionStartEvent.emptyNew() return Event.new(FreeformP
 function FreeformPasturesSessionStartEvent.new(session)
     local self = FreeformPasturesSessionStartEvent.emptyNew()
     self.fieldId = tonumber(session.fieldId) or 0
+    self.assessmentSiteId = tostring(session.assessmentSiteId or "")
+    self.dailyFoodDemandLitres = tonumber(session.dailyFoodDemandLitres) or 0
+    self.dailyWaterDemandLitres = tonumber(session.dailyWaterDemandLitres) or 0
+    self.alpacaDemandAvailable = DerwenFieldPastures:hasVerifiedAlpacaDemand(session)
     self.farmId = tonumber(session.farmId) or 0
     self.isPaddock = session.isPaddock == true
     self.paddockId = tonumber(session.paddockId) or 0
@@ -12480,6 +12782,10 @@ function FreeformPasturesSessionStartEvent.new(session)
 end
 function FreeformPasturesSessionStartEvent:readStream(streamId, connection)
     self.fieldId = streamReadInt32(streamId)
+    self.assessmentSiteId = streamReadString(streamId)
+    self.dailyFoodDemandLitres = streamReadFloat32(streamId)
+    self.dailyWaterDemandLitres = streamReadFloat32(streamId)
+    self.alpacaDemandAvailable = streamReadBool(streamId)
     self.farmId = streamReadUIntN(streamId, FarmManager ~= nil and FarmManager.FARM_ID_SEND_NUM_BITS or 8)
     self.isPaddock = streamReadBool(streamId)
     self.paddockId = streamReadInt32(streamId)
@@ -12551,6 +12857,10 @@ function FreeformPasturesSessionStartEvent:readStream(streamId, connection)
 end
 function FreeformPasturesSessionStartEvent:writeStream(streamId, connection)
     streamWriteInt32(streamId, math.floor(self.fieldId or 0))
+    streamWriteString(streamId, tostring(self.assessmentSiteId or ""))
+    streamWriteFloat32(streamId, self.dailyFoodDemandLitres or 0)
+    streamWriteFloat32(streamId, self.dailyWaterDemandLitres or 0)
+    streamWriteBool(streamId, self.alpacaDemandAvailable == true)
     streamWriteUIntN(streamId, math.max(0, math.floor(self.farmId or 0)), FarmManager ~= nil and FarmManager.FARM_ID_SEND_NUM_BITS or 8)
     streamWriteBool(streamId, self.isPaddock == true)
     streamWriteInt32(streamId, math.floor(self.paddockId or 0))
@@ -12644,6 +12954,9 @@ function FreeformPasturesSessionStateEvent.emptyNew() return Event.new(FreeformP
 function FreeformPasturesSessionStateEvent.new(session)
     local self = FreeformPasturesSessionStateEvent.emptyNew()
     self.fieldId = tonumber(session.fieldId) or 0
+    self.dailyFoodDemandLitres = tonumber(session.dailyFoodDemandLitres) or 0
+    self.dailyWaterDemandLitres = tonumber(session.dailyWaterDemandLitres) or 0
+    self.alpacaDemandAvailable = DerwenFieldPastures:hasVerifiedAlpacaDemand(session)
     self.remainingFeedLitres = tonumber(session.remainingFeedLitres) or 0
     self.grassFeedLitres = tonumber(session.grassFeedLitres) or 0
     self.remainingGrassFeedLitres = tonumber(session.remainingGrassFeedLitres) or self.remainingFeedLitres
@@ -12673,6 +12986,9 @@ function FreeformPasturesSessionStateEvent.new(session)
 end
 function FreeformPasturesSessionStateEvent:readStream(streamId, connection)
     self.fieldId = streamReadInt32(streamId)
+    self.dailyFoodDemandLitres = streamReadFloat32(streamId)
+    self.dailyWaterDemandLitres = streamReadFloat32(streamId)
+    self.alpacaDemandAvailable = streamReadBool(streamId)
     self.remainingFeedLitres = streamReadFloat32(streamId)
     self.grassFeedLitres = streamReadFloat32(streamId)
     self.remainingGrassFeedLitres = streamReadFloat32(streamId)
@@ -12702,6 +13018,9 @@ function FreeformPasturesSessionStateEvent:readStream(streamId, connection)
 end
 function FreeformPasturesSessionStateEvent:writeStream(streamId, connection)
     streamWriteInt32(streamId, math.floor(self.fieldId or 0))
+    streamWriteFloat32(streamId, self.dailyFoodDemandLitres or 0)
+    streamWriteFloat32(streamId, self.dailyWaterDemandLitres or 0)
+    streamWriteBool(streamId, self.alpacaDemandAvailable == true)
     streamWriteFloat32(streamId, self.remainingFeedLitres or 0)
     streamWriteFloat32(streamId, self.grassFeedLitres or 0)
     streamWriteFloat32(streamId, self.remainingGrassFeedLitres or 0)
@@ -12732,6 +13051,9 @@ function FreeformPasturesSessionStateEvent:run(connection)
     if not connection:getIsServer() then return end
     local session = DerwenFieldPastures.sessions[self.fieldId]
     if session ~= nil then
+        session.dailyFoodDemandLitres = self.dailyFoodDemandLitres
+        session.dailyWaterDemandLitres = self.dailyWaterDemandLitres
+        session.alpacaDemandAvailable = self.alpacaDemandAvailable
         session.remainingFeedLitres = self.remainingFeedLitres
         session.grassFeedLitres = self.grassFeedLitres
         session.remainingGrassFeedLitres = self.remainingGrassFeedLitres
@@ -12859,6 +13181,7 @@ function DerwenFieldPastures:applyNetworkSessionStart(event)
     end
     local session = {
         fieldId = fieldId,
+        assessmentSiteId = type(event.assessmentSiteId) == "string" and event.assessmentSiteId or nil,
         farmId = tonumber(event.farmId) or 0,
         locationType = event.isPaddock and "paddock" or "field",
         isPaddock = event.isPaddock == true,
@@ -12911,6 +13234,9 @@ function DerwenFieldPastures:applyNetworkSessionStart(event)
         totalStrawUsedLitres = tonumber(event.totalStrawUsedLitres) or 0,
         totalStrawAddedLitres = tonumber(event.totalStrawAddedLitres) or 0,
         lastStrawSupplyFactor = tonumber(event.lastStrawSupplyFactor) or 1,
+        dailyFoodDemandLitres = tonumber(event.dailyFoodDemandLitres) or 0,
+        dailyWaterDemandLitres = tonumber(event.dailyWaterDemandLitres) or 0,
+        alpacaDemandAvailable = event.alpacaDemandAvailable == true,
         dailyIntakeUsedLitres = 0,
         dailyIntakeDayIndex = getFieldPasturesDayIndex(),
         grazeTimer = 0,
@@ -13067,6 +13393,55 @@ function DerwenFieldPastures:prepareServerUnloadTarget(x, z, animalCount, farmId
     return true, result, true
 end
 
+-- Transient visual IDs (including RLRM's shared "0-0") are not stock identity.
+function DerwenFieldPastures:alpacaClusterListContains(clusters, target)
+    for _, animal in ipairs(clusters or {}) do
+        if animal == target then return true end
+        if animal ~= nil and target ~= nil and animal.uniqueId ~= nil and target.uniqueId ~= nil
+            and tostring(animal.uniqueId) == tostring(target.uniqueId)
+            and tonumber(animal.farmId) ~= nil and tonumber(animal.farmId) == tonumber(target.farmId) then return true end
+    end
+    return false
+end
+
+function DerwenFieldPastures:rollbackAlpacaUnload(trailer, clusterSystem, session, previous, incoming, created, visualAttempted)
+    if visualAttempted then deleteNativeFieldHusbandries(session) end
+    local current = getClustersFromTrailer(trailer) or {}
+    if type(clusterSystem.addPendingAddCluster) == "function" then
+        for _, cluster in ipairs(incoming) do
+            if not self:alpacaClusterListContains(current, cluster) then
+                pcall(clusterSystem.addPendingAddCluster, clusterSystem, cluster)
+            end
+        end
+        -- Flush even after a queue method throws: it may have queued before failing.
+        pcall(clusterSystem.updateNow, clusterSystem)
+    end
+    local restored = getClustersFromTrailer(trailer) or {}
+    local missing = {}
+    for _, cluster in ipairs(incoming) do
+        if not self:alpacaClusterListContains(restored, cluster) then missing[#missing + 1] = cluster end
+    end
+    for key in pairs(session) do session[key] = nil end
+    for key, value in pairs(previous) do session[key] = value end
+    if visualAttempted then
+        session.nativeVisualHusbandries = nil
+        session.usingNativeVisuals = false
+    end
+    if #missing == 0 then
+        if created then self.sessions[session.fieldId] = nil
+        elseif visualAttempted and #session.storedClusters > 0 then self:refreshSessionAnimalVisuals(session) end
+        return false, "Alpaca transfer could not complete; animals remain in the trailer"
+    end
+    -- A failing third-party rollback cannot justify discarding removed stock.
+    -- Retain exactly the objects/individual identities not observed in the trailer.
+    for _, cluster in ipairs(missing) do session.storedClusters[#session.storedClusters + 1] = cluster end
+    self:refreshSessionSpeciesState(session)
+    session.animalClusterSystem = select(1, DerwenFieldPastures.createNativePastureClusterSystem(session.farmId, session.storedClusters))
+    session.alpacaRecoveryRequired = true
+    self:broadcastSessionStart(session)
+    return false, "Alpaca transfer rollback incomplete; remaining stock retained in pasture. Load it into a compatible trailer"
+end
+
 function DerwenFieldPastures:performServerUnload(trailer, farmId)
     local clusters, clusterSystem = getClustersFromTrailer(trailer)
     if clusters == nil or #clusters == 0 then return false, "The livestock trailer contains no animals" end
@@ -13081,6 +13456,16 @@ function DerwenFieldPastures:performServerUnload(trailer, farmId)
     local prepared, sessionOrMessage, created = self:prepareServerUnloadTarget(x, z, animalCount, farmId)
     if not prepared then return false, sessionOrMessage end
     local session = sessionOrMessage
+    local supported, unsupportedReason = self:validateAlpacaTransfer(session, clusters)
+    if not supported then
+        if created then self.sessions[session.fieldId] = nil end
+        return false, unsupportedReason
+    end
+    local previousSession = {}
+    for key, value in pairs(session) do previousSession[key] = value end
+    local previousClusters = {}
+    for _, cluster in ipairs(session.storedClusters or {}) do previousClusters[#previousClusters + 1] = cluster end
+    previousSession.storedClusters = previousClusters
 
     local storedAnimalType = getAnimalTypeFromCluster(clusters[1])
     if storedAnimalType == nil and trailer.getCurrentAnimalType ~= nil then
@@ -13099,6 +13484,9 @@ function DerwenFieldPastures:performServerUnload(trailer, farmId)
     local remainingClusters = getClustersFromTrailer(trailer)
     local remainingAnimals = getAnimalCountFromClusters(remainingClusters)
     if not queued or not updated or remainingAnimals > 0 then
+        if self:isAlpacaType(incomingAnimalTypeIndex) then
+            return self:rollbackAlpacaUnload(trailer, clusterSystem, session, previousSession, transferClusters, created, false)
+        end
         if clusterSystem.addPendingAddCluster ~= nil then
             for _, cluster in ipairs(transferClusters) do
                 if not fpMpClusterListContains(remainingClusters, cluster) then pcall(clusterSystem.addPendingAddCluster, clusterSystem, cluster) end
@@ -13120,6 +13508,14 @@ function DerwenFieldPastures:performServerUnload(trailer, farmId)
     session.farmId = farmId
     session.containsRLRMAnimals = sessionContainsRLRMAnimals(session)
     local sheepAnimals, cattleAnimals = self:refreshSessionSpeciesState(session)
+    if self:isAlpacaSession(session) then
+        -- Native creation is transactional. Do not accept invisible alpacas or a
+        -- sheep model fallback. A renderer/navmesh failure returns stock to trailer.
+        local visualOk, visualCreated = pcall(createNativeFieldHusbandries, session)
+        if not visualOk or not visualCreated then
+            return self:rollbackAlpacaUnload(trailer, clusterSystem, session, previousSession, transferClusters, created, true)
+        end
+    end
     session.animalClusterSystem = select(1, DerwenFieldPastures.createNativePastureClusterSystem(session.farmId, session.storedClusters or {}))
     if self:isMixedSpeciesSession(session) then
         session.lastFoodSupplyFactor = 1
@@ -13143,7 +13539,7 @@ function DerwenFieldPastures:performServerUnload(trailer, farmId)
         self:applySeasonalAvailability(session, session.seasonalAvailabilityInitialised ~= true)
         self:ensureSessionFoodPools(session)
     end
-    if g_client ~= nil then
+    if g_client ~= nil and not self:isAlpacaSession(session) then
         deleteVisualSheep(session)
         spawnVisualSheep(session, session.storedClusters[1])
     end
@@ -13237,7 +13633,7 @@ function DerwenFieldPastures:performServerLoad(trailer, farmId, requestedAnimalT
             if okClone and splitCluster ~= nil and setClusterCount(splitCluster, capacityLeft) then
                 local originalCount = clusterAnimals
                 if setClusterCount(cluster, originalCount - capacityLeft) then
-                    splitSnapshots[#splitSnapshots + 1] = {cluster = cluster, count = originalCount}
+                    splitSnapshots[#splitSnapshots + 1] = {cluster = cluster, count = originalCount, splitCluster = splitCluster}
                     transferClusters[#transferClusters + 1] = splitCluster
                     selectedAnimals = selectedAnimals + capacityLeft
                     capacityLeft = 0
@@ -13259,6 +13655,8 @@ function DerwenFieldPastures:performServerLoad(trailer, farmId, requestedAnimalT
         return false, "The trailer has no compatible server animal-cluster system"
     end
     local beforeCount = getAnimalCountFromClusters(beforeClusters)
+    local beforeSnapshot = {}
+    for _, cluster in ipairs(beforeClusters or {}) do beforeSnapshot[#beforeSnapshot + 1] = cluster end
     local queued, queuedCount = true, 0
     for _, cluster in ipairs(transferClusters) do
         local okQueue = pcall(clusterSystem.addPendingAddCluster, clusterSystem, cluster)
@@ -13269,6 +13667,31 @@ function DerwenFieldPastures:performServerLoad(trailer, farmId, requestedAnimalT
     local afterClusters = getClustersFromTrailer(trailer)
     local afterCount = getAnimalCountFromClusters(afterClusters)
     if not queued or not updated or afterCount < beforeCount + selectedAnimals then
+        if self:isAlpacaType(targetAnimalTypeIndex) then
+            if type(clusterSystem.addPendingRemoveCluster) == "function" then
+                for _, cluster in ipairs(transferClusters) do
+                    if self:alpacaClusterListContains(afterClusters, cluster) and not self:alpacaClusterListContains(beforeSnapshot, cluster) then
+                        pcall(clusterSystem.addPendingRemoveCluster, clusterSystem, cluster)
+                    end
+                end
+                pcall(clusterSystem.updateNow, clusterSystem)
+            end
+            local finalTrailer = getClustersFromTrailer(trailer) or {}
+            for _, snapshot in ipairs(splitSnapshots) do
+                if not self:alpacaClusterListContains(finalTrailer, snapshot.splitCluster) then setClusterCount(snapshot.cluster, snapshot.count) end
+            end
+            local retained = {}
+            for _, cluster in ipairs(session.storedClusters) do
+                if not fullTransferSet[cluster] or not self:alpacaClusterListContains(finalTrailer, cluster) then retained[#retained + 1] = cluster end
+            end
+            session.storedClusters = retained
+            self:refreshSessionSpeciesState(session)
+            session.animalClusterSystem = select(1, DerwenFieldPastures.createNativePastureClusterSystem(session.farmId, retained))
+            session.alpacaRecoveryRequired = true
+            self:refreshSessionAnimalVisuals(session)
+            self:broadcastSessionStart(session)
+            return false, "Alpaca load could not complete; stock reconciled between trailer and pasture. Retry with a compatible trailer"
+        end
         if clusterSystem.addPendingRemoveCluster ~= nil then
             for _, cluster in ipairs(transferClusters) do
                 if fpMpClusterListContains(afterClusters, cluster) and not fpMpClusterListContains(beforeClusters, cluster) then
