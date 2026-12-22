@@ -1,4 +1,4 @@
-# Freeform Pastures 1.0.0.0
+# Freeform Pastures 1.1.0.5
 
 [Illustrated player guide](docs/Freeform-Pastures-Player-Guide.pdf) · [Derwen Modding downloads](https://github.com/MX5Marc/Derwen-Modding-Downloads/releases)
 
@@ -20,6 +20,14 @@ Make a continuous enclosure on your land with a working gate. Drive a compatible
 
 Return with an empty trailer. If the paddock contains several animal types, use **comma** and **full stop** to select a compatible type, then press **R** at the prompt. If the paddock is not recognised, check the gate and look for gaps in the fence.
 
+### Missing livestock
+
+With Welsh Fencing & Stone Walls enabled, check your head count and inspect damaged sections with the mallet. Tracks at a section indicate where an animal got out. Bracing helps, and a sound repair removes that section's escape risk. Escapes and unsuccessful searches are silent.
+
+If a neighbour finds an animal, expect a message one to two game days after the escape. Look on Mobile Phone, in the RFA inbox or at the top right. Follow the marker to an unowned, untenanted field entrance or a clear public production or selling bay. Keep the gate and loading area clear. Park a suitable livestock trailer within 12 m of the finder and press **R** to collect. The finder waits until the animal is safely aboard. With Realistic Livestock RM, the waiting animal uses its own model, idle animation and ear tags where supported. A posed model is used if the live visual is unavailable. If no clear vehicle entrance is available, the search for a pickup site continues.
+
+For an unsuccessful search, check RFA's livestock claim form after one game day. Comprehensive cover must have been active when the animal left. File within two periods of confirmation. The insurer pays 85% of the original animal value less a 50 excess, subject to assessment.
+
 ### Install
 
 Download **`FS25_DM_FreeformPastures.zip`** from **Assets**. Keep it zipped in `Documents/My Games/FarmingSimulator2025/mods`. Select **Freeform Pastures** when you load your save.
@@ -33,6 +41,8 @@ Watson trough model by Second Chance Gaming.
 You can play, make private edits and share gameplay videos. Multiplayer use is welcome where supported. Please share the official download link. Get written permission before redistributing files, publishing edits, bundling the mod with a map or reusing scripts or assets. Third-party rights remain in place.
 
 Read the [Derwen Modding Licence v1.0](LICENSE.txt) or see the end of `modDesc.xml` in the ZIP.
+
+The standalone animation approach was informed by [Animal Herding Lite](https://github.com/Arrow-kb/FS25_AnimalHerdingLite) by Arrow-kb. It works without installing that mod.
 
 ## Packaging
 

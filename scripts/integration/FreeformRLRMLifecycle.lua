@@ -119,14 +119,71 @@ local function fpRlBiologySummary(animals)
     return result
 end
 
-local function fpRlMakeVisualStub()
-    return {
+-- RLRM flushes the whole storage system, even during a single species'
+-- day change. Each grazing group numbers its husbandries from one, so
+-- combine them by engine ID and share the actual per-animal slot tables.
+-- Freeform rebuilds the visible population once, after the biology pass.
+local function fpRlBindVisuals(session, animals)
+    local view = {
         husbandryIdsToVisualAnimalCount = {},
         visualAnimalCount = 0,
         animalIdToCluster = {},
         husbandryIds = {},
         updateVisuals = function() end
     }
+    local bindings, hidden = {}, {}
+    for _, record in ipairs(session.nativeVisualHusbandries or {}) do
+        local h = record.husbandry
+        if record.containsRLRMAnimals and h and h.animalIdToCluster and h.husbandryIdsToVisualAnimalCount then
+            for index, engineId in pairs(h.husbandryIds or {}) do
+                local slots = h.animalIdToCluster[index]
+                if type(slots) == "table" then
+                    view.husbandryIds[engineId] = engineId
+                    view.animalIdToCluster[engineId] = slots
+                    local n = 0
+                    for slot, animal in pairs(slots) do
+                        n = n + 1
+                        bindings[animal] = {h=h, slots=slots, slot=slot, engineId=engineId,
+                            fullId=tostring(engineId) .. "-" .. tostring(slot)}
+                    end
+                    local count = h.husbandryIdsToVisualAnimalCount[engineId] or n
+                    view.husbandryIdsToVisualAnimalCount[engineId] = count
+                    view.visualAnimalCount = view.visualAnimalCount + count
+                end
+            end
+        end
+    end
+
+    -- removeCluster calls the engine BEFORE consulting the count. Never
+    -- let a stale ID from a trailer, reload or previous pen target a new occupant.
+    for _, animal in ipairs(animals) do
+        local id, binding = animal.idFull, bindings[animal]
+        if fpRlIsRLRMAnimal(animal) and id and id ~= "0-0" and id ~= "1-1"
+            and (not binding or id ~= binding.fullId) then
+            hidden[animal] = id
+            animal.idFull = "0-0"
+        end
+    end
+
+    local function finish()
+        for animal, id in pairs(hidden) do
+            if animal.idFull == "0-0" then animal.idFull = id end
+        end
+        for animal, binding in pairs(bindings) do
+            -- RLRM has already removed this engine animal and cleared its
+            -- shared slot. Reconcile the owning group's counts and release
+            -- only the old visual wrapper. Teardown will skip the empty slot.
+            if binding.slots[binding.slot] == nil then
+                local h = binding.h
+                h.husbandryIdsToVisualAnimalCount[binding.engineId] = view.husbandryIdsToVisualAnimalCount[binding.engineId]
+                h.visualAnimalCount = math.max(0, h.visualAnimalCount - 1)
+                if animal.idFull == binding.fullId then
+                    DerwenFieldPastures.resetTransientRLRMVisualBinding(animal, true)
+                end
+            end
+        end
+    end
+    return view, finish
 end
 
 function FreeformRLRMLifecycle.createStorageOwner(farmId)
@@ -237,10 +294,10 @@ local function fpRlMakeClusterView(realSystem, owner, animalTypeIndex)
     return view
 end
 
-local function fpRlMakeSpec(owner, clusterView, animalTypeIndex)
+local function fpRlMakeSpec(owner, clusterView, animalTypeIndex, visuals)
     local spec = {
         clusterSystem = clusterView,
-        clusterHusbandry = fpRlMakeVisualStub(),
+        clusterHusbandry = visuals,
         animalTypeIndex = animalTypeIndex,
         maxNumAnimals = FreeformRLRMLifecycle.MAX_ANIMALS,
         minTemp = nil,
@@ -369,9 +426,9 @@ local function fpRlGetAnimalTypes(realSystem)
     return result
 end
 
-local function fpRlPrepareType(owner, realSystem, animalTypeIndex)
+local function fpRlPrepareType(owner, realSystem, animalTypeIndex, visuals)
     local view = fpRlMakeClusterView(realSystem, owner, animalTypeIndex)
-    local spec = fpRlMakeSpec(owner, view, animalTypeIndex)
+    local spec = fpRlMakeSpec(owner, view, animalTypeIndex, visuals)
     owner.spec_husbandryAnimals = spec
     owner.animalTypeIndex = animalTypeIndex
 
@@ -455,6 +512,7 @@ local function fpRlRunSession(manager, session, phase)
     local beforeSignature = fpRlPopulationSignature(beforeAnimals)
     local beforeVisualSignature = fpRlVisualSignature(beforeAnimals)
     local before = fpRlBiologySummary(beforeAnimals)
+    local visuals, finishVisuals = fpRlBindVisuals(session, beforeAnimals)
     local placeables = fpRlPlaceableListAdd(owner)
     local animalTypes = fpRlGetAnimalTypes(realSystem)
     local tickOk = true
@@ -462,7 +520,7 @@ local function fpRlRunSession(manager, session, phase)
 
     local ok, err = fpRlWithSuppressedOwnerBroadcasts(owner, function()
         for _, animalTypeIndex in ipairs(animalTypes) do
-            local view = fpRlPrepareType(owner, realSystem, animalTypeIndex)
+            fpRlPrepareType(owner, realSystem, animalTypeIndex, visuals)
             if phase == "day" then
                 PlaceableHusbandryAnimals.onDayChanged(owner)
             else
@@ -486,6 +544,7 @@ local function fpRlRunSession(manager, session, phase)
     fpRlRestoreRealClusterBindings(realSystem)
     fpRlPlaceableListRemove(placeables, owner)
     owner.spec_husbandryAnimals = nil
+    finishVisuals()
 
     if not tickOk then
         fpRlLogWarning("RLRM lifecycle %s failed for %s: %s", tostring(phase), fpRlLocationText(session), tostring(tickError))

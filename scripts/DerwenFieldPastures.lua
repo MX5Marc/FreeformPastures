@@ -1,7 +1,7 @@
 DerwenFieldPastures = DerwenFieldPastures or {}
 
 DerwenFieldPastures.MOD_NAME = "FS25_FreeformPastures"
-DerwenFieldPastures.VERSION = "1.0.0.0"
+DerwenFieldPastures.VERSION = "1.1.0.5"
 DerwenFieldPastures.transferProviderId = "FreeformPastures.transfer"
 DerwenFieldPastures.DEBUG = false
 DerwenFieldPastures.GRAZE_INTERVAL_MS = 10000
@@ -377,7 +377,7 @@ local function getSettingsFilename()
 end
 
 local function saveFieldPasturesSettings()
-    if g_server == nil then
+    if g_server == nil or XMLFile == nil or XMLFile.create == nil then
         return false
     end
 
@@ -5372,10 +5372,12 @@ local function getFieldPasturesXMLSchema()
     registerAnimalRecordSchema(base .. ".cluster(?)")
     registerAnimalRecordSchema(base .. ".animal(?)")
 
+    FreeformRecovery.register(reg)
     fieldPasturesXMLSchema = schema
     return schema
 end
 
+DerwenFieldPastures.recoverySchema = getFieldPasturesXMLSchema
 local getClustersFromTrailer
 
 function DerwenFieldPastures.getNativeClusterSystemAnimals(clusterSystem)
@@ -5936,7 +5938,7 @@ function DerwenFieldPastures:saveToXMLFile(xmlFile, key, usedModNames)
         dbg("Field Pastures v%s persisted %d active field grazing session(s).", self.VERSION, sessionCount)
     end
 
-    if usedModNames ~= nil and self._savingPersistent ~= true then
+    if usedModNames ~= nil and self._savingPersistent ~= true and not self.careerSaveHook then
         saveFieldPasturesSettings()
         self:savePersistentSessions("game save")
     end
@@ -6194,11 +6196,12 @@ end
 
 
 local function getFieldPasturesPersistenceFilename()
-    if g_currentMission == nil or g_currentMission.missionInfo == nil or g_currentMission.missionInfo.savegameDirectory == nil then
+    local directory = getSavegameDirectory()
+    if directory == nil or directory == "" then
         return nil
     end
 
-    return g_currentMission.missionInfo.savegameDirectory .. "/fieldPastures.xml"
+    return directory .. "/fieldPastures.xml"
 end
 
 function DerwenFieldPastures:savePersistentSessions(reason)
@@ -6215,7 +6218,10 @@ function DerwenFieldPastures:savePersistentSessions(reason)
     end
 
     self._savingPersistent = true
-    local okSaveData, saveErr = pcall(self.saveToXMLFile, self, xmlFile, "fieldPastures")
+    local okSaveData, saveErr = pcall(function()
+        self:saveToXMLFile(xmlFile, "fieldPastures")
+        FreeformRecovery.save(xmlFile)
+    end)
     self._savingPersistent = false
     if not okSaveData then
         xmlFile:delete()
@@ -6225,6 +6231,11 @@ function DerwenFieldPastures:savePersistentSessions(reason)
 
     local saved = xmlFile:save(false, true)
     xmlFile:delete()
+
+    if not saved then
+        logWarning("Could not write Field Pastures persistence file %s", tostring(filename))
+        return false
+    end
 
     local sessionCount = 0
     for _, _ in pairs(self.sessions or {}) do
@@ -6237,9 +6248,20 @@ function DerwenFieldPastures:savePersistentSessions(reason)
 end
 
 function DerwenFieldPastures:loadPersistentSessions(reason)
+    -- GIANTS clears the save directory for new careers. There is nothing to
+    -- restore there, even if the slot previously held another farm.
+    local info = g_currentMission and g_currentMission.missionInfo
+    if info ~= nil and info.isValid == false then
+        return false
+    end
+
     local filename = getFieldPasturesPersistenceFilename()
-    if filename == nil or XMLFile == nil or XMLFile.loadIfExists == nil then
-        logWarning("Field Pastures custom persistence load unavailable for reason=%s", tostring(reason))
+    if filename == nil then
+        logWarning("Cannot restore Field Pastures (%s) because the savegame directory is unavailable.", tostring(reason))
+        return false
+    end
+    if XMLFile == nil or XMLFile.loadIfExists == nil then
+        logWarning("Cannot restore Field Pastures (%s) because XMLFile.loadIfExists is unavailable.", tostring(reason))
         return false
     end
 
@@ -6249,7 +6271,10 @@ function DerwenFieldPastures:loadPersistentSessions(reason)
         return false
     end
 
-    local okLoad, loadErr = pcall(self.loadFromXMLFile, self, xmlFile, "fieldPastures")
+    local okLoad, loadErr = pcall(function()
+        FreeformRecovery.load(xmlFile)
+        self:loadFromXMLFile(xmlFile, "fieldPastures")
+    end)
     xmlFile:delete()
     if not okLoad then
         logWarning("Could not restore Field Pastures persistence file %s: %s", tostring(filename), tostring(loadErr))
@@ -6737,6 +6762,8 @@ local function fpPaddockReadAnimatedObjectState(animatedObject)
 end
 
 local function fpPaddockIsGenericGateSegment(segment)
+    -- Welsh step stiles use the gate class but have no animated opening.
+    if segment and segment.getId and segment:getId()=="STEP_STILE" then return false end
     if segment == nil then
         return false
     end
@@ -10612,6 +10639,7 @@ end
 
 function DerwenFieldPastures:loadMap(name)
     if self.loaded then return end
+    FreeformRecovery.start()
     self.loaded = true
     if g_currentMission ~= nil then
         g_currentMission.DerwenFieldPastures = self
@@ -10670,6 +10698,7 @@ function DerwenFieldPastures:loadMap(name)
 end
 
 function DerwenFieldPastures:deleteMap()
+    FreeformRecovery.stop()
     self.fpHudCachedSession=nil; self.fpHudCachedBox=nil; self.fpHudRefreshTimer=nil
     self.fpActionRefreshTimer=nil
     if FreeformRLRMUIBridge ~= nil and type(FreeformRLRMUIBridge.onManagerDelete) == "function" then
@@ -10811,6 +10840,7 @@ function DerwenFieldPastures:update(dt)
     end
 
     local dtMs = dt or 0
+    FreeformRecovery.update(dtMs, getFieldPasturesGameTime())
     self.fpHudRefreshTimer=math.min(250,(self.fpHudRefreshTimer or 250)+dtMs)
     if FreeformRLRMUIBridge ~= nil and type(FreeformRLRMUIBridge.update) == "function" then
         FreeformRLRMUIBridge.update(self, dtMs)
@@ -12861,18 +12891,20 @@ function FreeformPasturesTransferRequestEvent.emptyNew() return Event.new(Freefo
 function FreeformPasturesTransferRequestEvent.new(trailer, mode, farmId, requestId, targetAnimalTypeIndex)
     local self = FreeformPasturesTransferRequestEvent.emptyNew()
     self.trailer = trailer
-    self.mode = mode == "load" and "load" or "unload"
+    self.mode = mode
     self.farmId = tonumber(farmId) or 0
     self.requestId = tonumber(requestId) or 0
-    self.targetAnimalTypeIndex = tonumber(targetAnimalTypeIndex)
+    self.targetAnimalTypeIndex = mode=="recover" and targetAnimalTypeIndex or tonumber(targetAnimalTypeIndex)
     return self
 end
 function FreeformPasturesTransferRequestEvent:readStream(streamId, connection)
     self.trailer = NetworkUtil.readNodeObject(streamId)
-    self.mode = streamReadBool(streamId) and "load" or "unload"
+    self.mode = streamReadBool(streamId) and "recover" or (streamReadBool(streamId) and "load" or "unload")
     self.farmId = streamReadUIntN(streamId, FarmManager ~= nil and FarmManager.FARM_ID_SEND_NUM_BITS or 8)
     self.requestId = streamReadUIntN(streamId, 16)
-    if streamReadBool(streamId) then
+    if self.mode=="recover" then
+        self.targetAnimalTypeIndex = streamReadString(streamId)
+    elseif streamReadBool(streamId) then
         self.targetAnimalTypeIndex = streamReadUIntN(streamId, 16)
     else
         self.targetAnimalTypeIndex = nil
@@ -12881,9 +12913,11 @@ function FreeformPasturesTransferRequestEvent:readStream(streamId, connection)
 end
 function FreeformPasturesTransferRequestEvent:writeStream(streamId, connection)
     NetworkUtil.writeNodeObject(streamId, self.trailer)
-    streamWriteBool(streamId, self.mode == "load")
+    streamWriteBool(streamId, self.mode=="recover")
+    if self.mode~="recover" then streamWriteBool(streamId, self.mode == "load") end
     streamWriteUIntN(streamId, math.max(0, math.floor(self.farmId or 0)), FarmManager ~= nil and FarmManager.FARM_ID_SEND_NUM_BITS or 8)
     streamWriteUIntN(streamId, math.max(0, math.floor(self.requestId or 0)) % 65536, 16)
+    if self.mode=="recover" then streamWriteString(streamId,self.targetAnimalTypeIndex) return end
     streamWriteBool(streamId, self.targetAnimalTypeIndex ~= nil)
     if self.targetAnimalTypeIndex ~= nil then
         streamWriteUIntN(streamId, math.max(0, math.floor(self.targetAnimalTypeIndex)) % 65536, 16)
@@ -13561,6 +13595,7 @@ function DerwenFieldPastures:handleTransferRequest(trailer, mode, requestedFarmI
     if ownerFarmId ~= nil and ownerFarmId > 0 and ownerFarmId ~= farmId then return false, "You do not own this livestock trailer" end
     self.serverTransferLocks[trailer] = true
     local ok, success, message = pcall(function()
+        if mode == "recover" then return FreeformRecovery.collect(trailer,farmId,connection,targetAnimalTypeIndex) end
         if mode == "load" then return self:performServerLoad(trailer, farmId, targetAnimalTypeIndex) end
         return self:performServerUnload(trailer, farmId)
     end)
@@ -13942,18 +13977,30 @@ function DerwenFieldPastures:performServerLoad(trailer, farmId, requestedAnimalT
         session.animalClusterSystem = nil
     end
 
-    local sessionKey = session.fieldId
     local locationText = getSessionLocationText(session)
+    self:refreshAfterDeparture(session)
     if #remaining == 0 or session.sheepCount <= 0 then
-        self:endPastureWelfareSession(session)
-        deleteVisualSheep(session)
-        self.sessions[sessionKey] = nil
-        self:broadcastSessionStop(sessionKey)
         logInfo("Server-authoritative reload complete: %s loadedAnimals=%d remainingAnimals=0 clusters=%d trailer='%s'", locationText, selectedAnimals,
             #transferClusters, tostring(trailer.getName ~= nil and trailer:getName() or trailer.xmlFilename))
         return true, string.format("%d %s loaded back from %s", selectedAnimals, self:getAnimalLabelForType(targetAnimalTypeIndex, selectedAnimals), locationText)
     end
 
+    logInfo("Server-authoritative partial reload complete: %s loadedAnimals=%d remainingAnimals=%d remainingClusters=%d trailer='%s'", locationText,
+        selectedAnimals, session.sheepCount, #session.storedClusters, tostring(trailer.getName ~= nil and trailer:getName() or trailer.xmlFilename))
+    return true, string.format("%d %s loaded from %s; %d %s remain", selectedAnimals, self:getAnimalLabelForType(targetAnimalTypeIndex, selectedAnimals),
+        locationText, session.sheepCount, self:getSessionAnimalLabel(session, session.sheepCount))
+end
+
+
+function DerwenFieldPastures:refreshAfterDeparture(session)
+    local sessionKey = session.fieldId
+    if session.sheepCount <= 0 then
+        self:endPastureWelfareSession(session)
+        deleteVisualSheep(session)
+        self.sessions[sessionKey] = nil
+        self:broadcastSessionStop(sessionKey)
+        return
+    end
     deleteVisualSheep(session)
     if self:isMixedSpeciesSession(session) then
         self:applySeasonalAvailability(session, false)
@@ -13967,12 +14014,58 @@ function DerwenFieldPastures:performServerLoad(trailer, farmId, requestedAnimalT
     end
     if g_client ~= nil then spawnVisualSheep(session, session.storedClusters[1]) end
     self:broadcastSessionStart(session)
-    logInfo("Server-authoritative partial reload complete: %s loadedAnimals=%d remainingAnimals=%d remainingClusters=%d trailer='%s'", locationText,
-        selectedAnimals, session.sheepCount, #session.storedClusters, tostring(trailer.getName ~= nil and trailer:getName() or trailer.xmlFilename))
-    return true, string.format("%d %s loaded from %s; %d %s remain", selectedAnimals, self:getAnimalLabelForType(targetAnimalTypeIndex, selectedAnimals),
-        locationText, session.sheepCount, self:getSessionAnimalLabel(session, session.sheepCount))
 end
 
+DerwenFieldPastures.recoveryLocation = getSessionLocationText
+function DerwenFieldPastures.recoverySite(session)
+    local b = getSessionPolygonBounds(session)
+    return string.format("%d/%.1f/%.1f/%.1f/%.1f",session.farmId,b.minX,b.minZ,b.maxX,b.maxZ)
+end
+
+function DerwenFieldPastures:removeEscapedHead(session,index,animal)
+    local list = session.storedClusters
+    if self.sessions[session.fieldId]~=session or list[index]~=animal then return false end
+    local before = getClusterAnimalCount(animal)
+    if before < 1 then return false end
+    local system = session.animalClusterSystem
+    local previous = {}
+    for k,v in pairs(session) do previous[k]=v end
+    local ok,err=pcall(function()
+        if before>1 then
+            animal:changeNumAnimals(-1)
+            assert(getClusterAnimalCount(animal)==before-1, "animal split failed")
+        else
+            table.remove(list,index)
+            if system and system.animals==list and system.updateIdMapping then
+                system:updateIdMapping()
+            elseif #list>0 then
+                session.animalClusterSystem=assert(DerwenFieldPastures.createNativePastureClusterSystem(session.farmId,list))
+            end
+            if #list==0 then session.animalClusterSystem=nil end
+        end
+        session.clusterCount,session.sheepCount = #list,getAnimalCountFromClusters(list)
+        session.stockingDensity = session.sheepCount/math.max(0.01,tonumber(session.areaHa) or 1)
+        session.containsRLRMAnimals = sessionContainsRLRMAnimals(session)
+        self:refreshSessionSpeciesState(session)
+    end)
+    if ok then return true end
+
+    if before==1 then table.insert(list,index,animal)
+    else
+        local delta=before-getClusterAnimalCount(animal)
+        if delta~=0 then pcall(animal.changeNumAnimals,animal,delta) end
+    end
+    for k in pairs(session) do if previous[k]==nil then session[k]=nil end end
+    for k,v in pairs(previous) do session[k]=v end
+    if system then
+        for _,c in ipairs(list) do
+            if c.setClusterSystem then pcall(c.setClusterSystem,c,system) end
+        end
+        if system.updateIdMapping then pcall(system.updateIdMapping,system) end
+    end
+    Logging.warning("[Freeform Pastures] Cancelled escape: %s",tostring(err))
+    return false
+end
 
 function DerwenFieldPastures:getStrawFillTypeIndex()
     if FillType ~= nil and FillType.STRAW ~= nil then return FillType.STRAW end
@@ -14482,6 +14575,8 @@ function DerwenFieldPastures:getCurrentActionState()
     local trailer = getFirstLivestockTrailerNearPlayer(true)
     if trailer ~= nil and trailer.rootNode ~= nil and trailer.rootNode ~= 0 then
         local x, _, z = getWorldTranslation(trailer.rootNode)
+        local recovered = FreeformRecovery.nearest(getCurrentFarmId(), x, z)
+        if recovered then return "recover", trailer, nil, recovered end
         local clusters = getClustersFromTrailer(trailer)
         local animalCount = clusters ~= nil and getAnimalCountFromClusters(clusters) or 0
         local paddockSession = findPaddockSessionAtPosition(self, x, z)
@@ -14548,7 +14643,9 @@ function DerwenFieldPastures:updateActionEventState()
     end
     local trailerAnimalLabel = self:getAnimalLabelForType(trailerAnimalTypeIndex, animalCount)
 
-    if mode == "loadPaddock" or mode == "loadField" then
+    if mode == "recover" then
+        text = "Collect recovered animal"
+    elseif mode == "loadPaddock" or mode == "loadField" then
         local session = context
         local storedCount = session ~= nil and (tonumber(session.sheepCount) or 0) or 0
         if session ~= nil and trailer ~= nil and self:isMixedSpeciesSession(session) and animalCount == 0 then
@@ -14591,7 +14688,11 @@ function DerwenFieldPastures:updateActionEventState()
 end
 
 function DerwenFieldPastures:onFieldGrazingAction()
-    local mode, trailer = self:getCurrentActionState()
+    local mode, trailer, _, record = self:getCurrentActionState()
+    if mode == "recover" then
+        self:requestTransfer("recover", trailer, record.key)
+        return
+    end
     if mode == "loadPaddock" or mode == "loadField" then
         local _, _, _, session = self:getCurrentActionState()
         local selectedTypeIndex = nil
@@ -15192,7 +15293,20 @@ function DerwenFieldPastures:hookFieldPasturesSaveFunction(classTable, functionN
     end
 end
 
-if Utils ~= nil and Utils.prependedFunction ~= nil and Utils.appendedFunction ~= nil then
+-- The mission-level save request can return before GIANTS has assigned the
+-- write directory. Save alongside the native career files, once per write.
+if FSCareerMissionInfo ~= nil and type(FSCareerMissionInfo.saveToXMLFile) == "function"
+    and Utils ~= nil and Utils.appendedFunction ~= nil then
+    FSCareerMissionInfo.saveToXMLFile = Utils.appendedFunction(FSCareerMissionInfo.saveToXMLFile, function(info)
+        if g_server == nil or not DerwenFieldPastures.loaded or g_currentMission == nil
+            or info == nil or info ~= g_currentMission.missionInfo or not info.isValid then
+            return
+        end
+        DerwenFieldPastures:savePersistentSessions("career save")
+        saveFieldPasturesSettings()
+    end)
+    DerwenFieldPastures.careerSaveHook = true
+elseif Utils ~= nil and Utils.prependedFunction ~= nil and Utils.appendedFunction ~= nil then
     DerwenFieldPastures:hookFieldPasturesSaveFunction(FSBaseMission, "saveSavegame", "FSBaseMission")
     DerwenFieldPastures:hookFieldPasturesSaveFunction(Mission00, "saveSavegame", "Mission00")
     DerwenFieldPastures:hookFieldPasturesSaveFunction(BaseMission, "saveSavegame", "BaseMission")
