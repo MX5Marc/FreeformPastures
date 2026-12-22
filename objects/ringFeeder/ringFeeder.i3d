@@ -46,7 +46,7 @@
         <Shape name="colBase" translation="0 -0.0265863 0" shapeId="3" static="true" compoundChild="true" collisionFilterGroup="0x3e" collisionFilterMask="0xfffffbff" clipDistance="200" nodeId="25" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="8"/>
       </TransformGroup>
       <TransformGroup name="functionalParts" translation="0 0.059741 0" nodeId="26">
-        <Shape name="fillVolumeRingFeeder" translation="0 -1.75 0" shapeId="4" visibility="false" nodeId="27" castsShadows="true" receiveShadows="true" materialIds="6"/>
+        <Shape name="fillVolumeRingFeeder" clipDistance="250" translation="0 -1.75 0" shapeId="4" visibility="false" nodeId="27" castsShadows="true" receiveShadows="true" materialIds="6"/>
         <TransformGroup name="foodPlaces" nodeId="28">
           <TransformGroup name="foodPlaceRingFeeder01" translation="0.97014 0.849585 0.156183" rotation="0 -97.677 0" nodeId="29"/>
           <TransformGroup name="foodPlaceRingFeeder02" translation="0.481425 0.84475 0.943754" rotation="-0 -153.032 -0" nodeId="30"/>
@@ -73,13 +73,13 @@
         </TransformGroup>
       </TransformGroup>
       <TransformGroup name="triggers" translation="0 0.059741 0" nodeId="45">
-        <Shape name="baleTriggerRingFeeder" shapeId="5" static="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x40000" nodeId="46" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
-        <Shape name="exactFillRootNodeRingFeeder" shapeId="6" static="true" trigger="true" collisionFilterGroup="0x40000000" collisionFilterMask="0x20000000" nodeId="47" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+        <Shape name="baleTriggerRingFeeder" shapeId="5" kinematic="true" trigger="true" collisionFilterGroup="0x20000000" collisionFilterMask="0x40000" nodeId="46" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
+        <Shape name="exactFillRootNodeRingFeeder" shapeId="6" kinematic="true" trigger="true" collisionFilterGroup="0x40000000" collisionFilterMask="0x20000000" nodeId="47" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="5"/>
       </TransformGroup>
       <TransformGroup name="visualLOD" translation="0 0.059741 0" nodeId="48">
-        <Shape name="batemanRingFeederVis" shapeId="7" nodeId="49" castsShadows="true" receiveShadows="true" materialIds="7"/>
+        <Shape name="batemanRingFeederVis" clipDistance="250" shapeId="7" nodeId="49" castsShadows="true" receiveShadows="true" materialIds="7"/>
       </TransformGroup>
-      <Shape name="animalNavBlocker" shapeId="8" static="true" collisionFilterGroup="0x0" collisionFilterMask="0x0" clipDistance="200" nodeId="50" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="8"/>
+      <Shape name="animalNavBlocker" shapeId="8" kinematic="true" collisionFilterGroup="0x0" collisionFilterMask="0x0" clipDistance="200" nodeId="50" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="8"/>
     </Shape>
   </Scene>
 

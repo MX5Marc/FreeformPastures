@@ -1,1 +1,37 @@
-# FreeformPastures
+# Freeform Pastures 1.0.0.0
+
+[Illustrated player guide](docs/Freeform-Pastures-Player-Guide.pdf) · [Derwen Modding downloads](https://github.com/MX5Marc/Derwen-Modding-Downloads/releases)
+
+**Farming Simulator 25 · PC**
+
+Use the fences and gates on your farm to make a working paddock. The animals graze what actually grows inside the boundary, so the same field can carry different numbers through the seasons.
+
+### Start a paddock
+
+Make a continuous enclosure on your land with a working gate. Drive a compatible livestock trailer inside, close the gate and press **R** to unload. Opening the gate pauses grazing. Close it again to resume.
+
+### Feed and water
+
+- Supply water with a portable **Tarter** or **Watson** trough.
+- Sheep and goats can browse shrubs and eat extra grass, hay or silage from a **Ring Feeder**.
+- Cattle and supported alpacas depend on ground forage. Keep alpacas separate. They need a compatible animal setup with forage demand.
+
+### Collect the animals
+
+Return with an empty trailer. If the paddock contains several animal types, use **comma** and **full stop** to select a compatible type, then press **R** at the prompt. If the paddock is not recognised, check the gate and look for gaps in the fence.
+
+### Install
+
+Download **`FS25_DM_FreeformPastures.zip`** from **Assets**. Keep it zipped in `Documents/My Games/FarmingSimulator2025/mods`. Select **Freeform Pastures** when you load your save.
+
+The illustrated **`Freeform-Pastures-Player-Guide.pdf`** is a separate download. Only the mod ZIP goes in the mods folder.
+
+Watson trough model by Second Chance Gaming.
+
+*Derwen Modding*
+
+## Packaging
+
+From the repository root, run `git archive --format=zip -o ../FS25_DM_FreeformPastures.zip HEAD`. The archive contains the game files with `modDesc.xml` at the root. Upload the PDF separately.
+
+The 1.0.0.0 package passed 13 of 14 GIANTS Test Runner 0.9.24 groups with zero package warnings. PublicLuaCheck flagged 381 protected calls. These remain in place to handle failures, including errors from optional integrations. The checks included GIANTS Editor 10.0.14. Gameplay testing remains separate.

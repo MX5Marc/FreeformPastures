@@ -1,9 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <vehicle xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" type="freeformWaterTrough" xsi:noNamespaceSchemaLocation="../../../../shared/xml/schema/vehicle.xsd">
+    <annotation>Freeform Pastures | Tarter Water Trough</annotation>
     <storeData>
-        <name>
-            <en>Tarter Water Trough</en>
-        </name>
+        <name>Tarter Water Trough</name>
         <functions>
             <function>$l10n_function_WaterTrough</function>
         </functions>

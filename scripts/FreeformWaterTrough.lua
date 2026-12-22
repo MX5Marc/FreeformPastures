@@ -64,7 +64,8 @@ local function getRwsmRainfallMmPerHour(x, z)
     if state == nil then
         if not rwsmApiUnavailableLogged then
             rwsmApiUnavailableLogged = true
-            Logging.warning("[FreeformPastures:WaterTrough] RWSM is loaded but its public mission precipitation bridge is not available yet; using GIANTS weather fallback until the bridge becomes ready")
+            Logging.warning(("[FreeformPastures:WaterTrough] RWSM is loaded but its public mission precipitation bridge is not available yet; using GIANTS "
+                .. "weather fallback until the bridge becomes ready"))
         end
         return nil, nil
     end

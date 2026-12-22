@@ -3,7 +3,7 @@
 FreeformAssessment = {}
 local A=FreeformAssessment
 local M=DerwenFieldPastures
-A.CAPABILITY='pasture.inventory';A.PROVIDER='FreeformPastures.inventory';A.VERSION='0.1.24.2'
+A.CAPABILITY='pasture.inventory';A.PROVIDER='FreeformPastures.inventory';A.VERSION='1.0.0.0'
 local function finite(n) return type(n)=='number' and n==n and math.abs(n)<math.huge end
 local function integer(n,a,b) return finite(n) and n%1==0 and n>=a and n<=b end
 local function farm(n) return integer(n,1,256) end

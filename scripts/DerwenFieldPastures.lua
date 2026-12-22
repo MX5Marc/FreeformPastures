@@ -1,7 +1,7 @@
 DerwenFieldPastures = DerwenFieldPastures or {}
 
 DerwenFieldPastures.MOD_NAME = "FS25_FreeformPastures"
-DerwenFieldPastures.VERSION = "0.1.24.2"
+DerwenFieldPastures.VERSION = "1.0.0.0"
 DerwenFieldPastures.transferProviderId = "FreeformPastures.transfer"
 DerwenFieldPastures.DEBUG = false
 DerwenFieldPastures.GRAZE_INTERVAL_MS = 10000
@@ -252,7 +252,8 @@ local function showFeedStatusIfNeeded(session)
     for _, threshold in ipairs(FEED_STATUS_THRESHOLDS) do
         if pct <= threshold and session.feedStatusMessages[threshold] ~= true then
             session.feedStatusMessages[threshold] = true
-            local location = session.isPaddock == true and string.format("paddock %s", tostring(session.paddockId or math.abs(tonumber(session.fieldId) or 0))) or string.format("field %s", tostring(session.fieldId))
+            local location = session.isPaddock == true and string.format("paddock %s", tostring(session.paddockId or math.abs(tonumber(session.fieldId)
+                or 0))) or string.format("field %s", tostring(session.fieldId))
             showInfoMessage(string.format("Freeform Pastures: grazing feed in %s is below %d%%.", location, threshold))
             return
         end
@@ -985,7 +986,8 @@ function DerwenFieldPastures:applySeasonalAvailability(session, initialise)
 
     if previousPeriod ~= nil and previousPeriod ~= seasonal.period then
         local monthName = self.MONTH_NAMES[seasonal.period] or tostring(seasonal.period)
-        dbg("Seasonal forage advanced to %s (season period %d, %d day(s)/month): grass=%.0f%% browse=%.0f%% field=%s", monthName, seasonal.seasonPeriod or 0, seasonal.daysPerPeriod, seasonal.grassFactor * 100, seasonal.browseFactor * 100, tostring(session.fieldId))
+        dbg("Seasonal forage advanced to %s (season period %d, %d day(s)/month): grass=%.0f%% browse=%.0f%% field=%s", monthName, seasonal.seasonPeriod or 0,
+            seasonal.daysPerPeriod, seasonal.grassFactor * 100, seasonal.browseFactor * 100, tostring(session.fieldId))
     end
 end
 
@@ -1987,7 +1989,8 @@ local function applyGrazingFertilityBenefit(session)
     if densityPatches > 0 and changedPixels > 0 then
         session.fertilityAttempted = true
         session.fertilityApplied = true
-        logInfo("Sheep grazing has added field fertility on field %s. densityPatches=%d/%d changedPixels=%d benefit=%s totals: fertPatches=%d.", tostring(session.fieldId), densityPatches, attempts, changedPixels, getBenefitSettingText(), session.fertilityPatches or 0)
+        logInfo("Sheep grazing has added field fertility on field %s. densityPatches=%d/%d changedPixels=%d benefit=%s totals: fertPatches=%d.",
+            tostring(session.fieldId), densityPatches, attempts, changedPixels, getBenefitSettingText(), session.fertilityPatches or 0)
         if session.fertilityMessageShown ~= true then
             session.fertilityMessageShown = true
             showInfoMessage(string.format("Freeform Pastures: sheep grazing has improved field fertility on field %s.", tostring(session.fieldId)))
@@ -2304,7 +2307,7 @@ function DerwenFieldPastures:getClusterListAnimalTypeIndex(clusters)
             return nil, "An animal type could not be resolved from the trailer"
         end
         if not self:isSupportedPastureAnimalTypeIndex(clusterTypeIndex) then
-            return nil, string.format("Animal type %s is not supported by this Freeform Pastures test build", tostring(clusterTypeIndex))
+            return nil, string.format("Animal type %s is not supported by Freeform Pastures", tostring(clusterTypeIndex))
         end
         if animalTypeIndex == nil then
             animalTypeIndex = clusterTypeIndex
@@ -2746,16 +2749,23 @@ local function logClusterVisualDiagnostics(session)
         return
     end
 
-    dbg("Visual continuity diagnostic: %d stored cluster(s), sheep=%d. Field visuals use the authoritative native GIANTS/RLRM route; no substitute/manual animal renderer is available.", #session.storedClusters, session.sheepCount or 0)
+    dbg(("Visual continuity diagnostic: %d stored cluster(s), sheep=%d. Field visuals use the authoritative native GIANTS/RLRM route; no "
+        .. "substitute/manual animal renderer is available."), #session.storedClusters, session.sheepCount or 0)
 
     for i, cluster in ipairs(session.storedClusters) do
         local visualData = getClusterVisualData(cluster)
         if visualData ~= nil then
             local tile = visualData.textureTile
             if tile ~= nil then
-                dbg("Visual continuity cluster %d: id=%s subType=%s(%s) age=%s animals=%s visualIndex=%s model=%s posed=%s textures=%s tile=%s,%s atlas=%.3f %.3f %.3f %.3f", i, tostring(visualData.clusterId), tostring(visualData.subTypeName), tostring(visualData.subTypeIndex), tostring(visualData.age), tostring(visualData.numAnimals), tostring(visualData.visualAnimalIndex), tostring(visualData.filename), tostring(visualData.filenamePosed), tostring(visualData.variationCount), tostring(tile.tileU), tostring(tile.tileV), tile.x or 1, tile.y or 1, tile.z or 0, tile.w or 0)
+                dbg("Visual continuity cluster %d: id=%s subType=%s(%s) age=%s animals=%s visualIndex=%s model=%s posed=%s textures=%s tile=%s,%s atlas=%.3f %.3f %.3f %.3f",
+                    i, tostring(visualData.clusterId), tostring(visualData.subTypeName), tostring(visualData.subTypeIndex), tostring(visualData.age),
+                    tostring(visualData.numAnimals), tostring(visualData.visualAnimalIndex), tostring(visualData.filename), tostring(visualData.filenamePosed),
+                    tostring(visualData.variationCount), tostring(tile.tileU), tostring(tile.tileV), tile.x or 1, tile.y or 1, tile.z or 0, tile.w or 0)
             else
-                dbg("Visual continuity cluster %d: id=%s subType=%s(%s) age=%s animals=%s visualIndex=%s model=%s posed=%s textures=%s", i, tostring(visualData.clusterId), tostring(visualData.subTypeName), tostring(visualData.subTypeIndex), tostring(visualData.age), tostring(visualData.numAnimals), tostring(visualData.visualAnimalIndex), tostring(visualData.filename), tostring(visualData.filenamePosed), tostring(visualData.variationCount))
+                dbg("Visual continuity cluster %d: id=%s subType=%s(%s) age=%s animals=%s visualIndex=%s model=%s posed=%s textures=%s", i,
+                    tostring(visualData.clusterId), tostring(visualData.subTypeName), tostring(visualData.subTypeIndex), tostring(visualData.age),
+                    tostring(visualData.numAnimals), tostring(visualData.visualAnimalIndex), tostring(visualData.filename), tostring(visualData.filenamePosed),
+                    tostring(visualData.variationCount))
             end
         else
             dbg("Visual continuity cluster %d: %s visualData=unavailable", i, getClusterDebugText ~= nil and getClusterDebugText(cluster) or tostring(cluster))
@@ -2842,9 +2852,11 @@ local function collectAnimationClipCandidates(animationXmlFilename)
 
                 if stateId == "walk" or animId == "walk" or string.find(stateId, "walk") ~= nil or string.find(animId, "walk") ~= nil then
                     target = found.walk
-                elseif stateId == "graze" or animId == "graze" or string.find(stateId, "graze") ~= nil or string.find(animId, "graze") ~= nil or string.find(stateId, "eat") ~= nil or string.find(animId, "eat") ~= nil or string.find(stateId, "chew") ~= nil or string.find(animId, "chew") ~= nil then
+                elseif stateId == "graze" or animId == "graze" or string.find(stateId, "graze") ~= nil or string.find(animId,
+                    "graze") ~= nil or string.find(stateId, "eat") ~= nil or string.find(animId, "eat") ~= nil or string.find(stateId, "chew") ~= nil or string.find(animId, "chew") ~= nil then
                     target = found.graze
-                elseif stateId == "idle" or animId == "idle" or string.find(stateId, "idle") ~= nil or string.find(animId, "idle") ~= nil or string.find(stateId, "rest") ~= nil or string.find(animId, "rest") ~= nil then
+                elseif stateId == "idle" or animId == "idle" or string.find(stateId, "idle") ~= nil or string.find(animId, "idle") ~= nil or string.find(stateId,
+                    "rest") ~= nil or string.find(animId, "rest") ~= nil then
                     target = found.idle
                 end
 
@@ -2965,7 +2977,8 @@ local function tryAttachAnimalAnimation(node, visualInfo)
     tuneAnimationClipCandidatesForVisual(visualInfo)
 
     if DerwenFieldPastures.visualAnimationDebug then
-        dbg("Attached sheep animation source=%s animation=%s locomotionAnimation=%s useSkeleton=%s", tostring(visualInfo.source), tostring(visualInfo.animationFilename), tostring(visualInfo.animationXmlFilename), tostring(useSkeleton))
+        dbg("Attached sheep animation source=%s animation=%s locomotionAnimation=%s useSkeleton=%s", tostring(visualInfo.source),
+            tostring(visualInfo.animationFilename), tostring(visualInfo.animationXmlFilename), tostring(useSkeleton))
     end
 
     return true
@@ -3263,7 +3276,10 @@ local function tryLoadVisualFromAnimalType(animalType, cluster)
         applyVisualTextureTile(node, visualInfo)
         tryAttachAnimalAnimation(node, visualInfo)
         if visualInfo.textureTile ~= nil then
-            dbg("Selected sheep visual animal index %s from config: %s texture=%d/%d tile=%d,%d atlas=%.3f %.3f %.3f %.3f breed=%s", tostring(selectedIndex), tostring(fullFilename), (visualInfo.textureTile.textureIndex or 0) + 1, visualInfo.textureTile.textureCount or 1, visualInfo.textureTile.tileU or 0, visualInfo.textureTile.tileV or 0, visualInfo.textureTile.x or 1, visualInfo.textureTile.y or 1, visualInfo.textureTile.z or 0, visualInfo.textureTile.w or 0, tostring(visualInfo.textureTile.breed or "default"))
+            dbg("Selected sheep visual animal index %s from config: %s texture=%d/%d tile=%d,%d atlas=%.3f %.3f %.3f %.3f breed=%s",
+                tostring(selectedIndex), tostring(fullFilename), (visualInfo.textureTile.textureIndex or 0) + 1, visualInfo.textureTile.textureCount or 1,
+                visualInfo.textureTile.tileU or 0, visualInfo.textureTile.tileV or 0, visualInfo.textureTile.x or 1, visualInfo.textureTile.y or 1,
+                visualInfo.textureTile.z or 0, visualInfo.textureTile.w or 0, tostring(visualInfo.textureTile.breed or "default"))
         else
             dbg("Selected sheep visual animal index %s from config: %s", tostring(selectedIndex), tostring(fullFilename))
         end
@@ -3417,7 +3433,10 @@ local function tryLoadBasegameAnimatedSheepTemplate()
     applyVisualTextureTile(modelI3D, visualInfo)
 
     if cloned then
-        dbg("Loaded basegame animated sheep visual template: %s animation=%s visualIndex=%s useSkeleton=%s clips idle=%d graze=%d walk=%d", tostring(modelFilename), tostring(animationFilename), tostring(selectedIndex), tostring(useSkeleton), visualInfo.clipCandidates ~= nil and #visualInfo.clipCandidates.idle or 0, visualInfo.clipCandidates ~= nil and #visualInfo.clipCandidates.graze or 0, visualInfo.clipCandidates ~= nil and #visualInfo.clipCandidates.walk or 0)
+        dbg("Loaded basegame animated sheep visual template: %s animation=%s visualIndex=%s useSkeleton=%s clips idle=%d graze=%d walk=%d",
+            tostring(modelFilename), tostring(animationFilename), tostring(selectedIndex), tostring(useSkeleton), visualInfo.clipCandidates ~= nil
+            and #visualInfo.clipCandidates.idle or 0, visualInfo.clipCandidates ~= nil and #visualInfo.clipCandidates.graze or 0,
+            visualInfo.clipCandidates ~= nil and #visualInfo.clipCandidates.walk or 0)
     else
         logWarning("Loaded basegame sheep visual template, but could not clone animation set from %s", tostring(animationFilename))
     end
@@ -3715,7 +3734,8 @@ local function getClusterVisualTemplate(visualData)
 
     DerwenFieldPastures.visualTemplateCache[source] = { node = node, info = shallowCopy(info) }
 
-    dbg("Loaded cluster visual template: %s visualIndex=%s subType=%s age=%s animated=%s", tostring(source), tostring(visualData.visualAnimalIndex), tostring(visualData.subTypeName), tostring(visualData.age), tostring(info.animationReady == true))
+    dbg("Loaded cluster visual template: %s visualIndex=%s subType=%s age=%s animated=%s", tostring(source), tostring(visualData.visualAnimalIndex),
+        tostring(visualData.subTypeName), tostring(visualData.age), tostring(info.animationReady == true))
     return node, shallowCopy(info), info.animationReady == true
 end
 
@@ -4033,7 +4053,8 @@ local function buildNativeFieldContour(session)
         end
     end
 
-    dbg("Native GIANTS field nav contour built: field=%s samples=%d vertices=%d centre=%.1f,%.1f radius=%.1f", tostring(session.fieldId), sampleCount, math.floor(#contour / 3), centreX, centreZ, radius)
+    dbg("Native GIANTS field nav contour built: field=%s samples=%d vertices=%d centre=%.1f,%.1f radius=%.1f", tostring(session.fieldId), sampleCount,
+        math.floor(#contour / 3), centreX, centreZ, radius)
     return contour
 end
 
@@ -4202,7 +4223,8 @@ local function createNativeFieldHusbandries(session)
             local agentRadius = attrs.radius or 0.1
             local agentClimb = attrs.maxClimbMeters or 0.9
             local agentSlope = attrs.maxSlope or 0.7853981633974483
-            local okBuild, buildResult = pcall(buildNavMeshFromContour, navMesh, contour, terrainNode, getNativeNavBuildMask(), 0.25, 0.2, agentHeight, agentRadius, agentClimb, agentSlope, 25, 25, 50, 1)
+            local okBuild, buildResult = pcall(buildNavMeshFromContour, navMesh, contour, terrainNode, getNativeNavBuildMask(), 0.25, 0.2,
+                agentHeight, agentRadius, agentClimb, agentSlope, 25, 25, 50, 1)
             local surfaceArea = 0
             if okBuild and buildResult then
                 local okArea, area = pcall(getNavMeshSurfaceArea, navMesh)
@@ -4240,12 +4262,16 @@ local function createNativeFieldHusbandries(session)
                     createdGroups = createdGroups + 1
                     totalVisuals = totalVisuals + maxVisualAnimals
                     if logicalAnimalCount > maxVisualAnimals then
-                        dbg("Native GIANTS visual husbandry created: field=%s type=%s clusters=%d animals=%d visuals=%d navArea=%.1f. Visual count capped to avoid GIANTS husbandry limit.", tostring(session.fieldId), tostring(group.animalTypeName), #group.clusters, logicalAnimalCount, maxVisualAnimals, surfaceArea)
+                        dbg(("Native GIANTS visual husbandry created: field=%s type=%s clusters=%d animals=%d visuals=%d navArea=%.1f. Visual "
+                            .. "count capped to avoid GIANTS husbandry limit."), tostring(session.fieldId), tostring(group.animalTypeName),
+                            #group.clusters, logicalAnimalCount, maxVisualAnimals, surfaceArea)
                     else
-                        dbg("Native GIANTS visual husbandry created: field=%s type=%s clusters=%d animals=%d visuals=%d navArea=%.1f", tostring(session.fieldId), tostring(group.animalTypeName), #group.clusters, logicalAnimalCount, maxVisualAnimals, surfaceArea)
+                        dbg("Native GIANTS visual husbandry created: field=%s type=%s clusters=%d animals=%d visuals=%d navArea=%.1f",
+                            tostring(session.fieldId), tostring(group.animalTypeName), #group.clusters, logicalAnimalCount, maxVisualAnimals, surfaceArea)
                     end
                 else
-                    logWarning("Native GIANTS visual husbandry failed for type=%s; legacy/manual fallback is disabled in native-only test mode and the native route will be retried.", tostring(group.animalTypeName))
+                    logWarning("Native GIANTS visual husbandry failed for type=%s; legacy/manual fallback is disabled in native-only test mode and the native route will be retried.",
+                        tostring(group.animalTypeName))
                     pcall(husbandry.delete, husbandry)
                     pcall(delete, navMesh)
                     if rootNode ~= getRootNode() then pcall(delete, rootNode) end
@@ -4264,7 +4290,8 @@ local function createNativeFieldHusbandries(session)
         session.visualSheepNodes = {}
         session.visualSheep = {}
         session.visualSheepCount = totalVisuals
-        dbg("Native GIANTS field visuals active: field=%s groups=%d visibleAnimals=%d logicalAnimals=%d. Manual cloned visual movement disabled for this session.", tostring(session.fieldId), createdGroups, totalVisuals, session.sheepCount or totalVisuals)
+        dbg("Native GIANTS field visuals active: field=%s groups=%d visibleAnimals=%d logicalAnimals=%d. Manual cloned visual movement disabled for this session.",
+            tostring(session.fieldId), createdGroups, totalVisuals, session.sheepCount or totalVisuals)
         local pastureManager = g_currentMission ~= nil and g_currentMission.DerwenFieldPastures or nil
         if pastureManager ~= nil and pastureManager.updateNativeFeedingPlacesForSession ~= nil then
             pastureManager:updateNativeFeedingPlacesForSession(session, "native husbandry created")
@@ -4302,7 +4329,8 @@ local function updateNativeFieldHusbandries(session, dtMs)
 
                     if actualVisuals > 0 then
                         record.visualValidationComplete = true
-                        dbg("Validated native RLRM visuals: field=%s type=%s actual=%d expected=%d", tostring(session.fieldId), tostring(record.animalTypeName), actualVisuals, tonumber(record.visualAnimalCount) or 0)
+                        dbg("Validated native RLRM visuals: field=%s type=%s actual=%d expected=%d", tostring(session.fieldId), tostring(record.animalTypeName),
+                            actualVisuals, tonumber(record.visualAnimalCount) or 0)
                     elseif (tonumber(record.visualAnimalCount) or 0) > 0 then
                         requestManualFallback = true
                     end
@@ -4475,21 +4503,24 @@ local function spawnVisualSheep(session, cluster)
     if not nativeVisualContractAvailable then
         if session.nativeVisualContractFailureLogged ~= true then
             session.nativeVisualContractFailureLogged = true
-            logWarning("Stored pasture animals in %s do not expose the native GIANTS/RLRM visual lifecycle. Freeform Pastures no longer provides a substitute/manual animal renderer; the native route will be retried.", getSessionLocationText(session))
+            logWarning(("Stored pasture animals in %s do not expose the native GIANTS/RLRM visual lifecycle. Freeform Pastures no longer provides a "
+                .. "substitute/manual animal renderer; the native route will be retried."), getSessionLocationText(session))
         end
         return false
     end
 
     if createNativeFieldHusbandries(session) then
         if containsRLRMAnimals then
-            logInfo("RLRM-compatible animal session detected in %s; using the authoritative RLRM native visual wrapper so individual breed, age, variation and ear-tag visuals are preserved.", getSessionLocationText(session))
+            logInfo(("RLRM-compatible animal session detected in %s; using the authoritative RLRM native visual wrapper so individual breed, age, "
+                .. "variation and ear-tag visuals are preserved."), getSessionLocationText(session))
         end
         return true
     end
 
     if session.nativeVisualFailureLogged ~= true then
         session.nativeVisualFailureLogged = true
-        logWarning("Native GIANTS/RLRM animal visuals are unavailable for %s. Freeform Pastures will retry the native route; no substitute/manual animal will be rendered.", getSessionLocationText(session))
+        logWarning("Native GIANTS/RLRM animal visuals are unavailable for %s. Freeform Pastures will retry the native route; no substitute/manual animal will be rendered.",
+            getSessionLocationText(session))
     end
     return false
 end
@@ -5081,7 +5112,10 @@ local function updateGrazingAnimalHealth(session, animalFactor, elapsedHours)
     session.lastAppliedAnimalFactor = averageAnimalFactor
     session.healthUpdateCount = (tonumber(session.healthUpdateCount) or 0) + updateCount
 
-    dbg("Animal factor location=%s hours=%d factor=%.3f authority=%s clusterUpdates=%d failed=%d health=%.1f%%->%.1f%% weight=%.2fkg->%.2fkg pending=%.3fh", getSessionLocationText(session), updateCount, averageAnimalFactor, tostring(session.lastAnimalAuthority or "unknown"), successfulUpdates, failedUpdates, (tonumber(session.lastHealthBeforeFactor) or 0) * 100, (tonumber(session.lastHealthAfterFactor) or 0) * 100, tonumber(session.lastWeightBeforeKg) or 0, tonumber(session.lastWeightAfterKg) or 0, session.healthPendingHours or 0)
+    dbg("Animal factor location=%s hours=%d factor=%.3f authority=%s clusterUpdates=%d failed=%d health=%.1f%%->%.1f%% weight=%.2fkg->%.2fkg pending=%.3fh",
+        getSessionLocationText(session), updateCount, averageAnimalFactor, tostring(session.lastAnimalAuthority or "unknown"), successfulUpdates,
+        failedUpdates, (tonumber(session.lastHealthBeforeFactor) or 0) * 100, (tonumber(session.lastHealthAfterFactor) or 0) * 100,
+        tonumber(session.lastWeightBeforeKg) or 0, tonumber(session.lastWeightAfterKg) or 0, session.healthPendingHours or 0)
     return successfulUpdates, failedUpdates
 end
 
@@ -5257,7 +5291,9 @@ local function getFieldPasturesXMLSchema()
         "vegetationBushAreaSqm", "vegetationEffectiveBushRatio", "vegetationBrowseBushAreaSqm",
         "vegetationBushBrowseCapacityLitres", "vegetationTreeBrowseCapacityLitres",
         "vegetationTotalBrowseCapacityLitres", "vegetationShelterScore", "vegetationSurveyedAt",
-        "feedPercent", "dailyIntakeUsedLitres", "dailySheepIntakeUsedLitres", "dailyCattleIntakeUsedLitres", "totalConsumedLitres", "dailyWaterUsedLitres", "totalWaterConsumedLitres", "strawLitres", "dailyStrawDemandLitres", "dailyStrawUsedLitres", "totalStrawUsedLitres", "totalStrawAddedLitres", "lastStrawSupplyFactor", "healthPendingHours",
+        "feedPercent", "dailyIntakeUsedLitres", "dailySheepIntakeUsedLitres", "dailyCattleIntakeUsedLitres", "totalConsumedLitres", "dailyWaterUsedLitres",
+            "totalWaterConsumedLitres", "strawLitres", "dailyStrawDemandLitres", "dailyStrawUsedLitres", "totalStrawUsedLitres", "totalStrawAddedLitres",
+            "lastStrawSupplyFactor", "healthPendingHours",
         "healthPendingFactorHours", "grazingBenefitProgress", "nextFertilityBenefitProgress", "createdAt"
     }
     for _, name in ipairs(stringFields) do reg(XMLValueType.STRING, base .. "#" .. name) end
@@ -5279,7 +5315,8 @@ local function getFieldPasturesXMLSchema()
     local animalFloatFields = {"health", "reproduction", "weight", "fitness", "dirt", "riding"}
     for _, name in ipairs(animalStringFields) do reg(XMLValueType.STRING, animal .. "#" .. name) end
     for _, name in ipairs(animalIntFields) do
-        local valueType = (name == "isParent" or name == "isPregnant" or name == "isLactating" or name == "recentlyBoughtByAI" or name == "isCastrated" or name == "canBeSold") and XMLValueType.BOOL or XMLValueType.INT
+        local valueType = (name == "isParent" or name == "isPregnant" or name == "isLactating" or name == "recentlyBoughtByAI" or name == "isCastrated"
+            or name == "canBeSold") and XMLValueType.BOOL or XMLValueType.INT
         reg(valueType, animal .. "#" .. name)
     end
     for _, name in ipairs(animalFloatFields) do reg(XMLValueType.FLOAT, animal .. "#" .. name) end
@@ -5457,7 +5494,8 @@ function DerwenFieldPastures:returnSessionToSourceTrailer(session, reason)
     local queued = true
     local queuedCount = 0
     for i, cluster in ipairs(session.storedClusters) do
-        dbg("Save-safety queueing cluster %d from field %s to source trailer '%s': %s", i, tostring(session.fieldId), tostring(session.sourceTrailerName or trailer.getName ~= nil and trailer:getName() or trailer.xmlFilename), getClusterDebugText(cluster))
+        dbg("Save-safety queueing cluster %d from field %s to source trailer '%s': %s", i, tostring(session.fieldId), tostring(session.sourceTrailerName
+            or trailer.getName ~= nil and trailer:getName() or trailer.xmlFilename), getClusterDebugText(cluster))
         local okQueue = pcall(clusterSystem.addPendingAddCluster, clusterSystem, cluster)
         if not okQueue then
             queued = false
@@ -5470,7 +5508,8 @@ function DerwenFieldPastures:returnSessionToSourceTrailer(session, reason)
     local afterClusters = getClustersFromTrailer(trailer)
     local afterCount = getAnimalCountFromClusters(afterClusters)
     if not queued or not updated or afterCount < beforeCount + animalCount then
-        logWarning("Save-safety failed to place field %s animals into trailer cluster system: before=%d expectedAfter=%d actualAfter=%d queued=%d. The pasture session has been retained.", tostring(session.fieldId), beforeCount, beforeCount + animalCount, afterCount, queuedCount)
+        logWarning("Save-safety failed to place field %s animals into trailer cluster system: before=%d expectedAfter=%d actualAfter=%d queued=%d. The pasture session has been retained.",
+            tostring(session.fieldId), beforeCount, beforeCount + animalCount, afterCount, queuedCount)
         return false, 0, "Trailer cluster verification failed"
     end
 
@@ -5709,7 +5748,8 @@ local function loadClusterFromXML(xmlFile, key)
 
     local subTypeName = xmlGetValueSafe(xmlFile, key .. "#subType", "")
     local subTypeIndex = xmlGetValueSafe(xmlFile, key .. "#subTypeIndex", 0)
-    if (subTypeIndex == nil or subTypeIndex == 0) and subTypeName ~= nil and subTypeName ~= "" and g_currentMission ~= nil and g_currentMission.animalSystem ~= nil and g_currentMission.animalSystem.getSubTypeIndexByName ~= nil then
+    if (subTypeIndex == nil or subTypeIndex == 0) and subTypeName ~= nil and subTypeName ~= "" and g_currentMission ~= nil and g_currentMission.animalSystem ~= nil
+        and g_currentMission.animalSystem.getSubTypeIndexByName ~= nil then
         local ok, result = pcall(g_currentMission.animalSystem.getSubTypeIndexByName, g_currentMission.animalSystem, subTypeName)
         if ok and result ~= nil then
             subTypeIndex = result
@@ -6142,7 +6182,8 @@ function DerwenFieldPastures:loadFromXMLFile(xmlFile, key)
                 local restoredLabel = self:getSessionAnimalLabel(session, restoredCount)
                 logInfo("Field Pastures restored %s with %d %s from save.", getSessionLocationText(session), restoredCount, restoredLabel)
                 if session.isPaddock then
-                    showWarningMessage(string.format("Freeform Pastures: restored %d %s in %s. Stand inside and scan the paddock to re-verify its gate.", restoredCount, restoredLabel, getSessionLocationText(session)))
+                    showWarningMessage(string.format("Freeform Pastures: restored %d %s in %s. Stand inside and scan the paddock to re-verify its gate.",
+                        restoredCount, restoredLabel, getSessionLocationText(session)))
                 else
                     showInfoMessage(string.format("Freeform Pastures: restored %d %s in %s from the saved game.", restoredCount, restoredLabel, getSessionLocationText(session)))
                 end
@@ -6493,7 +6534,9 @@ local function fpPaddockRegisterFenceCandidates(value, source, maxDepth, visited
         fpPaddockRegisterRuntimeFence(value, source)
         if not wasKnown then
             found = found + 1
-            dbg("Paddock runtime fence captured: source=%s file=%s hasLegacyOrdinary=%s hasHusbandry=%s hasFenceObject=%s", tostring(source), tostring(value.configFileNameClean or value.configFileName or value.xmlFilename or value.rootNode or "unknown"), tostring(value.spec_fence ~= nil), tostring(value.spec_husbandryFence ~= nil), tostring(fpPaddockGetFenceObject(value) ~= nil))
+            dbg("Paddock runtime fence captured: source=%s file=%s hasLegacyOrdinary=%s hasHusbandry=%s hasFenceObject=%s", tostring(source),
+                tostring(value.configFileNameClean or value.configFileName or value.xmlFilename or value.rootNode or "unknown"),
+                tostring(value.spec_fence ~= nil), tostring(value.spec_husbandryFence ~= nil), tostring(fpPaddockGetFenceObject(value) ~= nil))
         end
     end
 
@@ -6739,7 +6782,8 @@ local function fpPaddockGetGenericGateState(segment)
         if state ~= "closed" then
             allClosed = false
         end
-        table.insert(details, string.format("a%d=time:%s dir:%s openTarget:%s state:%s", index, time ~= nil and string.format("%.3f", time) or "nil", tostring(direction), openedTarget ~= nil and string.format("%.3f", openedTarget) or "nil", state))
+        table.insert(details, string.format("a%d=time:%s dir:%s openTarget:%s state:%s", index, time ~= nil and string.format("%.3f", time) or "nil",
+            tostring(direction), openedTarget ~= nil and string.format("%.3f", openedTarget) or "nil", state))
     end
 
     if not anyKnown then
@@ -6872,7 +6916,9 @@ local function fpPaddockCollectSegments(originX, originZ, radius)
             midZ = (z1 + z2) * 0.5
         }
         table.insert(stats.gateDiagnostics, diagnostic)
-        dbg("Paddock gate state: file=%s source=%s segmentId=%s class=%s state=%s animTime=%s details=%s endpoints=[%.2f,%.2f -> %.2f,%.2f]", diagnostic.file, sourceName, tostring(segmentId or "nil"), diagnostic.className, tostring(state), gateTime ~= nil and string.format("%.3f", gateTime) or "nil", tostring(details or "none"), x1, z1, x2, z2)
+        dbg("Paddock gate state: file=%s source=%s segmentId=%s class=%s state=%s animTime=%s details=%s endpoints=[%.2f,%.2f -> %.2f,%.2f]",
+            diagnostic.file, sourceName, tostring(segmentId or "nil"), diagnostic.className, tostring(state), gateTime ~= nil and string.format("%.3f",
+            gateTime) or "nil", tostring(details or "none"), x1, z1, x2, z2)
     end
 
     local paddockPlaceables, discoverySources = fpPaddockCollectPlaceables()
@@ -6900,7 +6946,8 @@ local function fpPaddockCollectSegments(originX, originZ, radius)
                 end
             end
             local ordinaryWithin, ordinaryNearest = evaluateSegmentList(ordinaryCandidates)
-            dbg("Paddock ordinary fence coordinates: file=%s discovery=%s nearest=%.2f within=%d segmentCount=%d", getPlaceableLabel(placeable), fpPaddockFormatDiscoverySources(discovery), ordinaryNearest, ordinaryWithin, #ordinaryCandidates)
+            dbg("Paddock ordinary fence coordinates: file=%s discovery=%s nearest=%.2f within=%d segmentCount=%d", getPlaceableLabel(placeable),
+                fpPaddockFormatDiscoverySources(discovery), ordinaryNearest, ordinaryWithin, #ordinaryCandidates)
 
             for _, segment in ipairs(specFence.segments) do
                 local x1 = tonumber(segment.x1)
@@ -6961,7 +7008,8 @@ local function fpPaddockCollectSegments(originX, originZ, radius)
             end
 
             local genericWithin, genericNearest = evaluateSegmentList(genericCandidates)
-            dbg("Paddock construction Fence object: file=%s discovery=%s nearest=%.2f within=%d segmentCount=%d", getPlaceableLabel(placeable), fpPaddockFormatDiscoverySources(discovery), genericNearest, genericWithin, #genericCandidates)
+            dbg("Paddock construction Fence object: file=%s discovery=%s nearest=%.2f within=%d segmentCount=%d", getPlaceableLabel(placeable),
+                fpPaddockFormatDiscoverySources(discovery), genericNearest, genericWithin, #genericCandidates)
 
             for _, candidate in ipairs(genericCandidates) do
                 if fpPaddockDistanceSqToSegment(originX, originZ, candidate.x1, candidate.z1, candidate.x2, candidate.z2) <= radiusSq then
@@ -6985,7 +7033,8 @@ local function fpPaddockCollectSegments(originX, originZ, radius)
                 end
             end
         elseif genericFence ~= nil then
-            dbg("Paddock construction Fence duplicate skipped: file=%s discovery=%s sameFenceAs=%s", getPlaceableLabel(placeable), fpPaddockFormatDiscoverySources(discovery), getPlaceableLabel(duplicateGenericFenceOwner))
+            dbg("Paddock construction Fence duplicate skipped: file=%s discovery=%s sameFenceAs=%s", getPlaceableLabel(placeable),
+                fpPaddockFormatDiscoverySources(discovery), getPlaceableLabel(duplicateGenericFenceOwner))
         end
 
         -- FenceSegment positions used by PlaceableHusbandryFence are not consistent
@@ -7058,7 +7107,9 @@ local function fpPaddockCollectSegments(originX, originZ, radius)
                     rootX, rootY, rootZ = rx or 0, ry or 0, rz or 0
                 end
             end
-            dbg("Paddock husbandry fence coordinates: file=%s registered=%s root=%.2f,%.2f rawNearest=%.2f rawWithin=%d transformedNearest=%.2f transformedWithin=%d chosen=%s segmentCount=%d", getPlaceableLabel(placeable), tostring(isRegisteredHusbandry), rootX, rootZ, rawNearest, rawWithin, transformedNearest, transformedWithin, coordinateFrame, #chosenSegments)
+            dbg(("Paddock husbandry fence coordinates: file=%s registered=%s root=%.2f,%.2f rawNearest=%.2f rawWithin=%d "
+                .. "transformedNearest=%.2f transformedWithin=%d chosen=%s segmentCount=%d"), getPlaceableLabel(placeable), tostring(isRegisteredHusbandry),
+                rootX, rootZ, rawNearest, rawWithin, transformedNearest, transformedWithin, coordinateFrame, #chosenSegments)
 
             for _, candidate in ipairs(chosenSegments) do
                 if fpPaddockDistanceSqToSegment(originX, originZ, candidate.x1, candidate.z1, candidate.x2, candidate.z2) <= radiusSq then
@@ -7398,7 +7449,8 @@ local function fpPaddockBuildClosedLoops(nodes, edges, gateGapMax)
                         prunedBranchEdges = #component.edges - #coreEdges
                     })
                     component.consumed = true
-                    dbg("Paddock branched component resolved to a single closed cycle: coreNodes=%d coreEdges=%d prunedNodes=%d prunedEdges=%d area=%.1f", #coreNodes, #coreEdges, #component.nodes - #coreNodes, #component.edges - #coreEdges, fpPaddockPolygonArea(ordered))
+                    dbg("Paddock branched component resolved to a single closed cycle: coreNodes=%d coreEdges=%d prunedNodes=%d prunedEdges=%d area=%.1f",
+                        #coreNodes, #coreEdges, #component.nodes - #coreNodes, #component.edges - #coreEdges, fpPaddockPolygonArea(ordered))
                 end
             end
         end
@@ -7725,7 +7777,10 @@ function DerwenFieldPastures.Vegetation.removeBushPatch(point, patchSize)
                         if centreCleared then
                             removedLayers = removedLayers + 1
                         else
-                            lastReason = string.format("foliage-state clear did not change centre (layer=%s beforeType=%s afterType=%s beforeStates=%s afterStates=%s channels=%s+%s changed=%s total=%s)", tostring(layer.name), tostring(beforeType), tostring(afterType), tostring(beforeStates), tostring(afterStates), tostring(cached.firstChannel), tostring(cached.numChannels), tostring(changedArea), tostring(totalArea))
+                            lastReason = string.format(
+                                "foliage-state clear did not change centre (layer=%s beforeType=%s afterType=%s beforeStates=%s afterStates=%s channels=%s+%s changed=%s total=%s)",
+                                tostring(layer.name), tostring(beforeType), tostring(afterType), tostring(beforeStates), tostring(afterStates),
+                                tostring(cached.firstChannel), tostring(cached.numChannels), tostring(changedArea), tostring(totalArea))
                         end
                     end
                 end
@@ -7775,7 +7830,8 @@ function DerwenFieldPastures.Vegetation.resolveBushLayer(name)
                         end
                     end
                     if typeIndex ~= nil then
-                        return { name = variant, dataPlaneId = dataPlaneId, typeIndex = typeIndex, firstChannel = 0, numChannels = DerwenFieldPastures.Vegetation.getLayerNumChannels(dataPlaneId), source = "terrainDataPlane" }
+                        return { name = variant, dataPlaneId = dataPlaneId, typeIndex = typeIndex, firstChannel = 0,
+                            numChannels = DerwenFieldPastures.Vegetation.getLayerNumChannels(dataPlaneId), source = "terrainDataPlane" }
                     end
                 end
             end
@@ -7790,7 +7846,8 @@ function DerwenFieldPastures.Vegetation.resolveBushLayer(name)
                         end
                     end
                     if typeIndex ~= nil then
-                        return { name = variant, dataPlaneId = detailId, typeIndex = typeIndex, firstChannel = 0, numChannels = DerwenFieldPastures.Vegetation.getLayerNumChannels(detailId), source = "terrainDetail" }
+                        return { name = variant, dataPlaneId = detailId, typeIndex = typeIndex, firstChannel = 0,
+                            numChannels = DerwenFieldPastures.Vegetation.getLayerNumChannels(detailId), source = "terrainDetail" }
                     end
                 end
             end
@@ -7823,7 +7880,8 @@ function DerwenFieldPastures.Vegetation.resolveBushLayer(name)
                         local firstChannel = tonumber(foliagePaint.firstChannel or foliagePaint.startChannel or foliagePaint.densityMapFirstChannel) or 0
                         local numChannels = tonumber(foliagePaint.numChannels or foliagePaint.densityMapNumChannels or foliagePaint.terrainDetailNumChannels)
                             or DerwenFieldPastures.Vegetation.getLayerNumChannels(possibleId)
-                        return { name = resolvedName or tostring(name), dataPlaneId = possibleId, typeIndex = typeIndex, firstChannel = firstChannel, numChannels = numChannels, source = "foliagePaint" }
+                        return { name = resolvedName or tostring(name), dataPlaneId = possibleId, typeIndex = typeIndex, firstChannel = firstChannel,
+                            numChannels = numChannels, source = "foliagePaint" }
                     end
                 end
             end
@@ -8273,7 +8331,8 @@ function DerwenFieldPastures:processVisibleBushDepletion(session)
                 removed = removed + 1
                 session.bushPatchesDepleted = math.max(0, tonumber(session.bushPatchesDepleted) or 0) + 1
                 session.lastBushDepletionFailure = nil
-                dbg("Browse depleted bush patch %d in %s at %.1f %.1f (%d layer(s), %.1fL represented)", session.bushPatchesDepleted, getSessionLocationText(session), point.x or 0, point.z or 0, layerCount or 0, litresPerPatch)
+                dbg("Browse depleted bush patch %d in %s at %.1f %.1f (%d layer(s), %.1fL represented)", session.bushPatchesDepleted,
+                    getSessionLocationText(session), point.x or 0, point.z or 0, layerCount or 0, litresPerPatch)
             else
                 point.failedAttempts = math.max(0, tonumber(point.failedAttempts) or 0) + 1
                 session.lastBushDepletionFailure = failureReason or "foliage edit did not change the density map"
@@ -8287,7 +8346,8 @@ function DerwenFieldPastures:processVisibleBushDepletion(session)
         local now = getSafeMissionTime()
         if now - (tonumber(session.lastBushDepletionWarningTime) or -100000) >= 10000 then
             session.lastBushDepletionWarningTime = now
-            logWarning("Bush depletion could not edit foliage in %s: %s. candidates=%d credit=%.1fL patch=%.1fL", getSessionLocationText(session), tostring(session.lastBushDepletionFailure), #points, credit, litresPerPatch)
+            logWarning("Bush depletion could not edit foliage in %s: %s. candidates=%d credit=%.1fL patch=%.1fL", getSessionLocationText(session),
+                tostring(session.lastBushDepletionFailure), #points, credit, litresPerPatch)
         end
     end
     return removed
@@ -8371,7 +8431,12 @@ function DerwenFieldPastures.Vegetation.logProfile(label, profile)
         logInfo("Vegetation survey %s: no profile", tostring(label or ""))
         return
     end
-    logInfo("Vegetation survey %s: trees=%d (overlap=%d managedFallback=%d, %.1f/ha, estimatedCover=%.1f%%) bushes=%d samples (%.1f%%, %.0fm2) browse=%.0fL (bush=%.0fL tree=%.0fL) shelterPreview=%.0f%% layers=%s", tostring(label or ""), tonumber(profile.treeCount) or 0, tonumber(profile.treeOverlapCount) or 0, tonumber(profile.treeManagerCount) or 0, tonumber(profile.treeDensityPerHa) or 0, (tonumber(profile.treeCoverage) or 0) * 100, tonumber(profile.bushSamples) or 0, (tonumber(profile.bushRatio) or 0) * 100, tonumber(profile.bushAreaSqm) or 0, tonumber(profile.totalBrowseCapacityLitres) or 0, tonumber(profile.bushBrowseCapacityLitres) or 0, tonumber(profile.treeBrowseCapacityLitres) or 0, (tonumber(profile.shelterScore) or 0) * 100, tostring(profile.bushLayerNames ~= "" and profile.bushLayerNames or "none"))
+    logInfo(("Vegetation survey %s: trees=%d (overlap=%d managedFallback=%d, %.1f/ha, estimatedCover=%.1f%%) bushes=%d samples (%.1f%%, %.0fm2) "
+        .. "browse=%.0fL (bush=%.0fL tree=%.0fL) shelterPreview=%.0f%% layers=%s"), tostring(label or ""), tonumber(profile.treeCount) or 0,
+        tonumber(profile.treeOverlapCount) or 0, tonumber(profile.treeManagerCount) or 0, tonumber(profile.treeDensityPerHa) or 0,
+        (tonumber(profile.treeCoverage) or 0) * 100, tonumber(profile.bushSamples) or 0, (tonumber(profile.bushRatio) or 0) * 100,
+        tonumber(profile.bushAreaSqm) or 0, tonumber(profile.totalBrowseCapacityLitres) or 0, tonumber(profile.bushBrowseCapacityLitres) or 0,
+        tonumber(profile.treeBrowseCapacityLitres) or 0, (tonumber(profile.shelterScore) or 0) * 100, tostring(profile.bushLayerNames ~= "" and profile.bushLayerNames or "none"))
     if profile.treeTypeCounts ~= nil then
         dbg("Vegetation tree types %s: %s", tostring(label or ""), DerwenFieldPastures.Vegetation.formatCounts(profile.treeTypeCounts))
     end
@@ -8498,7 +8563,10 @@ local function fpPaddockPrepareLoopCandidates(loops, originX, originZ, attemptNa
         loop.containsMethod = method
         loop.luaContainsOrigin = luaContains
         loop.bounds = { minX = minX, maxX = maxX, minZ = minZ, maxZ = maxZ }
-        dbg("Paddock loop candidate %s/%d: vertices=%d area=%.1f synthetic=%s detachedGate=%s gateGap=%.3f gateBridges=%.3f/%.3f gateLength=%.3f contains=%s method=%s luaContains=%s bounds=[%.2f..%.2f, %.2f..%.2f]", tostring(attemptName or "scan"), index, #loop.polygon, loop.areaSqm, tostring(loop.syntheticClosure == true), tostring(loop.detachedGate == true), loop.gateGapDistance or 0, loop.gateBridgeA or 0, loop.gateBridgeB or 0, loop.gateSegmentLength or 0, tostring(contains), tostring(method), tostring(luaContains), minX, maxX, minZ, maxZ)
+        dbg(("Paddock loop candidate %s/%d: vertices=%d area=%.1f synthetic=%s detachedGate=%s gateGap=%.3f gateBridges=%.3f/%.3f "
+            .. "gateLength=%.3f contains=%s method=%s luaContains=%s bounds=[%.2f..%.2f, %.2f..%.2f]"), tostring(attemptName or "scan"), index,
+            #loop.polygon, loop.areaSqm, tostring(loop.syntheticClosure == true), tostring(loop.detachedGate == true), loop.gateGapDistance or 0,
+            loop.gateBridgeA or 0, loop.gateBridgeB or 0, loop.gateSegmentLength or 0, tostring(contains), tostring(method), tostring(luaContains), minX, maxX, minZ, maxZ)
         if contains and (containingLoop == nil or loop.areaSqm < containingLoop.areaSqm) then
             containingLoop = loop
         end
@@ -8534,7 +8602,9 @@ local function fpPaddockLogOpenComponents(nodes, edges, openComponents, originX,
             end
         end
         local nearest = nearestSq < math.huge and math.sqrt(nearestSq) or -1
-        dbg("Paddock open component %s/%d: nodes=%d edges=%d gaps=%d gapDistance=%s nearestOrigin=%.2f ordinaryEdges=%d husbandryEdges=%d bounds=[%.2f..%.2f, %.2f..%.2f]", tostring(attemptName or "scan"), index, #(component.nodes or {}), #(component.edges or {}), #(component.gaps or {}), component.gapDistance ~= nil and string.format("%.3f", component.gapDistance) or "n/a", nearest, ordinary, husbandry, minX, maxX, minZ, maxZ)
+        dbg("Paddock open component %s/%d: nodes=%d edges=%d gaps=%d gapDistance=%s nearestOrigin=%.2f ordinaryEdges=%d husbandryEdges=%d bounds=[%.2f..%.2f, %.2f..%.2f]",
+            tostring(attemptName or "scan"), index, #(component.nodes or {}), #(component.edges or {}), #(component.gaps or {}),
+            component.gapDistance ~= nil and string.format("%.3f", component.gapDistance) or "n/a", nearest, ordinary, husbandry, minX, maxX, minZ, maxZ)
     end
 end
 
@@ -8625,7 +8695,8 @@ function DerwenFieldPastures:consoleCommandScanPaddock(radiusText, gateGapText)
         if bounds ~= nil and originX >= bounds.minX - tolerance and originX <= bounds.maxX + tolerance and originZ >= bounds.minZ - tolerance and originZ <= bounds.maxZ + tolerance then
             containingLoop = loop
             containingLoop.originSelectionFallback = "singleLoopBounds"
-            scanWarning("Paddock origin containment test disagreed with the only detected loop; accepting the loop provisionally because the scan origin lies inside its expanded bounds. Visual contour verification is required.")
+            scanWarning(("Paddock origin containment test disagreed with the only detected loop; accepting the loop provisionally because the scan "
+                .. "origin lies inside its expanded bounds. Visual contour verification is required."))
         end
     end
 
@@ -8636,7 +8707,17 @@ function DerwenFieldPastures:consoleCommandScanPaddock(radiusText, gateGapText)
         scanWarning("Paddock synthetic closure rejected because a nearby detected gate is open, moving, or has an unreadable animation state.")
     end
 
-    dbg("Paddock scan: source=%s origin=%.2f,%.2f radius=%.1f gateLimit=%.2f endpointTolerance=%.2f fencePlaceables=%d ordinaryFencePlaceables=%d genericFencePlaceables=%d runtimeRegistryPlaceables=%d missionDiscoveredPlaceables=%d ordinarySegments=%d genericFenceSegments=%d standaloneHusbandrySegments=%d registeredHusbandrySegments=%d registeredHusbandryPlaceables=%d standaloneHusbandryFencePlaceables=%d rawFramePlaceables=%d transformedFramePlaceables=%d segments=%d nodes=%d closedLoops=%d openComponents=%d gateSegments=%d legacyGateSegments=%d genericGateSegments=%d closedGateSegments=%d openGateSegments=%d unknownGateStates=%d", tostring(source), originX, originZ, radius, gateGapMax, endpointToleranceUsed, stats.placeables, stats.ordinaryFencePlaceables or 0, stats.genericFencePlaceables or 0, stats.runtimeRegistryPlaceables or 0, stats.missionDiscoveredPlaceables or 0, stats.ordinaryFenceSegments, stats.genericFenceSegments or 0, stats.standaloneHusbandryFenceSegments or 0, stats.registeredHusbandryFenceSegments or 0, stats.registeredHusbandryPlaceables or 0, stats.standaloneHusbandryFencePlaceables or 0, stats.husbandryRawFramePlaceables or 0, stats.husbandryTransformedFramePlaceables or 0, #segments, #nodes, #loops, #openComponents, stats.gateSegments, stats.legacyGateSegments or 0, stats.genericGateSegments or 0, stats.closedGates or 0, stats.openGates or 0, stats.unknownGateStates or 0)
+    dbg(("Paddock scan: source=%s origin=%.2f,%.2f radius=%.1f gateLimit=%.2f endpointTolerance=%.2f fencePlaceables=%d "
+        .. "ordinaryFencePlaceables=%d genericFencePlaceables=%d runtimeRegistryPlaceables=%d missionDiscoveredPlaceables=%d ordinarySegments=%d "
+        .. "genericFenceSegments=%d standaloneHusbandrySegments=%d registeredHusbandrySegments=%d registeredHusbandryPlaceables=%d "
+        .. "standaloneHusbandryFencePlaceables=%d rawFramePlaceables=%d transformedFramePlaceables=%d segments=%d nodes=%d closedLoops=%d "
+        .. "openComponents=%d gateSegments=%d legacyGateSegments=%d genericGateSegments=%d closedGateSegments=%d openGateSegments=%d unknownGateStates=%d"),
+        tostring(source), originX, originZ, radius, gateGapMax, endpointToleranceUsed, stats.placeables, stats.ordinaryFencePlaceables or 0,
+        stats.genericFencePlaceables or 0, stats.runtimeRegistryPlaceables or 0, stats.missionDiscoveredPlaceables or 0, stats.ordinaryFenceSegments,
+        stats.genericFenceSegments or 0, stats.standaloneHusbandryFenceSegments or 0, stats.registeredHusbandryFenceSegments or 0,
+        stats.registeredHusbandryPlaceables or 0, stats.standaloneHusbandryFencePlaceables or 0, stats.husbandryRawFramePlaceables or 0,
+        stats.husbandryTransformedFramePlaceables or 0, #segments, #nodes, #loops, #openComponents, stats.gateSegments, stats.legacyGateSegments or 0,
+        stats.genericGateSegments or 0, stats.closedGates or 0, stats.openGates or 0, stats.unknownGateStates or 0)
 
     fpPaddockAddDebugPoint(originX, originZ, "SCAN ORIGIN")
     for _, gate in ipairs(stats.gateDiagnostics or {}) do
@@ -8662,18 +8743,27 @@ function DerwenFieldPastures:consoleCommandScanPaddock(radiusText, gateGapText)
             local midZ = (containingLoop.gateGapStart.z + containingLoop.gateGapEnd.z) * 0.5
             fpPaddockAddDebugPoint(midX, midZ, string.format("GATE GAP %.1fm", containingLoop.gateGapDistance))
         end
-        dbg("Paddock closed loop found: vertices=%d area=%.0f m2 (%.2f ha) forageArea=%.0f m2 grassSamples=%d meadowSamples=%d alfalfaSamples=%d otherSamples=%d forageCoverage=%.1f%% ownedCoverage=%.1f%% sampleStep=%.1fm syntheticGateClosure=%s detachedGate=%s gateGap=%.2fm endpointTolerance=%.2fm selectionFallback=%s verifiedClosedGateSegments=%d", #containingLoop.polygon, containingLoop.areaSqm, containingLoop.areaSqm / 10000, forage.forageAreaSqm, forage.grassSamples, forage.meadowSamples, forage.alfalfaSamples or 0, forage.otherSamples, forage.forageRatio * 100, forage.ownedRatio * 100, forage.step, tostring(containingLoop.syntheticClosure == true), tostring(containingLoop.detachedGate == true), containingLoop.gateGapDistance or 0, endpointToleranceUsed, tostring(containingLoop.originSelectionFallback or "none"), stats.closedGates or 0)
+        dbg(("Paddock closed loop found: vertices=%d area=%.0f m2 (%.2f ha) forageArea=%.0f m2 grassSamples=%d meadowSamples=%d "
+            .. "alfalfaSamples=%d otherSamples=%d forageCoverage=%.1f%% ownedCoverage=%.1f%% sampleStep=%.1fm syntheticGateClosure=%s "
+            .. "detachedGate=%s gateGap=%.2fm endpointTolerance=%.2fm selectionFallback=%s verifiedClosedGateSegments=%d"), #containingLoop.polygon,
+            containingLoop.areaSqm, containingLoop.areaSqm / 10000, forage.forageAreaSqm, forage.grassSamples, forage.meadowSamples,
+            forage.alfalfaSamples or 0, forage.otherSamples, forage.forageRatio * 100, forage.ownedRatio * 100, forage.step,
+            tostring(containingLoop.syntheticClosure == true), tostring(containingLoop.detachedGate == true), containingLoop.gateGapDistance or 0,
+            endpointToleranceUsed, tostring(containingLoop.originSelectionFallback or "none"), stats.closedGates or 0)
         if not silentScan then
-            logInfo("Paddock detected: %.2f ha total, %.2f ha forage, %.1f%% coverage, closedGateSegments=%d", containingLoop.areaSqm / 10000, forage.forageAreaSqm / 10000, forage.forageRatio * 100, stats.closedGates or 0)
+            logInfo("Paddock detected: %.2f ha total, %.2f ha forage, %.1f%% coverage, closedGateSegments=%d", containingLoop.areaSqm / 10000,
+                forage.forageAreaSqm / 10000, forage.forageRatio * 100, stats.closedGates or 0)
             DerwenFieldPastures.Vegetation.logProfile("paddock scan", vegetationProfile)
         elseif DerwenFieldPastures.DEBUG == true then
             dbg("Silent paddock destination probe accepted %.2f ha at %.2f,%.2f", containingLoop.areaSqm / 10000, originX, originZ)
         end
         if not automaticScan or DerwenFieldPastures.DEBUG == true then
             if containingLoop.syntheticClosure then
-                showInfoMessage(string.format("Freeform Pastures: paddock detected through a %.1f m separate gate opening; %.2f ha grass forage and %.0f L browse.", containingLoop.gateGapDistance, forage.forageAreaSqm / 10000, vegetationProfile.totalBrowseCapacityLitres or 0))
+                showInfoMessage(string.format("Freeform Pastures: paddock detected through a %.1f m separate gate opening; %.2f ha grass forage and %.0f L browse.",
+                    containingLoop.gateGapDistance, forage.forageAreaSqm / 10000, vegetationProfile.totalBrowseCapacityLitres or 0))
             else
-                showInfoMessage(string.format("Freeform Pastures: closed paddock detected, %.2f ha total, %.2f ha grass forage and %.0f L browse.", containingLoop.areaSqm / 10000, forage.forageAreaSqm / 10000, vegetationProfile.totalBrowseCapacityLitres or 0))
+                showInfoMessage(string.format("Freeform Pastures: closed paddock detected, %.2f ha total, %.2f ha grass forage and %.0f L browse.",
+                    containingLoop.areaSqm / 10000, forage.forageAreaSqm / 10000, vegetationProfile.totalBrowseCapacityLitres or 0))
             end
         end
         self.lastPaddockScan = {
@@ -8698,9 +8788,11 @@ function DerwenFieldPastures:consoleCommandScanPaddock(radiusText, gateGapText)
             self:rebindPaddockSessionFromScan(self.lastPaddockScan)
         end
         if containingLoop.syntheticClosure then
-            return string.format("Paddock via separate gate opening: %.2f ha total, %.2f ha grass forage, %.0f L browse, %.1f m gap", containingLoop.areaSqm / 10000, forage.forageAreaSqm / 10000, vegetationProfile.totalBrowseCapacityLitres or 0, containingLoop.gateGapDistance)
+            return string.format("Paddock via separate gate opening: %.2f ha total, %.2f ha grass forage, %.0f L browse, %.1f m gap",
+                containingLoop.areaSqm / 10000, forage.forageAreaSqm / 10000, vegetationProfile.totalBrowseCapacityLitres or 0, containingLoop.gateGapDistance)
         end
-        return string.format("Closed paddock: %.2f ha total, %.2f ha grass forage, %.0f L browse, %d vertices", containingLoop.areaSqm / 10000, forage.forageAreaSqm / 10000, vegetationProfile.totalBrowseCapacityLitres or 0, #containingLoop.polygon)
+        return string.format("Closed paddock: %.2f ha total, %.2f ha grass forage, %.0f L browse, %d vertices", containingLoop.areaSqm / 10000,
+            forage.forageAreaSqm / 10000, vegetationProfile.totalBrowseCapacityLitres or 0, #containingLoop.polygon)
     end
 
     local gapCount = 0
@@ -9023,25 +9115,34 @@ function DerwenFieldPastures.fpInfoHudBuildLines(manager, session)
             { title = "Sheep / goats", text = tostring(sheepAnimals), accentuate = false },
             { title = "Cattle", text = tostring(cattleAnimals), accentuate = false },
             { title = DerwenFieldPastures.fpInfoHudText("fp_hud_status", "Status"), text = statusText, accentuate = waterUnavailable or session.grazingPausedByGate == true },
-            { title = DerwenFieldPastures.fpInfoHudText("fp_hud_grass_food", "Ground forage"), text = DerwenFieldPastures.fpInfoHudFormatVolume(groundRemaining), accentuate = groundRemaining <= 0.01 },
+            { title = DerwenFieldPastures.fpInfoHudText("fp_hud_grass_food", "Ground forage"), text = DerwenFieldPastures.fpInfoHudFormatVolume(groundRemaining),
+                accentuate = groundRemaining <= 0.01 },
             { title = DerwenFieldPastures.fpInfoHudText("fp_hud_browse_food", "Browse"), text = DerwenFieldPastures.fpInfoHudFormatVolume(browseRemaining), accentuate = false },
-            { title = "Sheep/goat demand", text = string.format("%s / %s", DerwenFieldPastures.fpInfoHudFormatVolume(session.dailySheepIntakeUsedLitres or 0), DerwenFieldPastures.fpInfoHudFormatVolume(session.dailySheepFoodDemandLitres or 0)), accentuate = false },
-            { title = "Cattle demand", text = string.format("%s / %s", DerwenFieldPastures.fpInfoHudFormatVolume(session.dailyCattleIntakeUsedLitres or 0), DerwenFieldPastures.fpInfoHudFormatVolume(session.dailyCattleFoodDemandLitres or 0)), accentuate = false },
-            { title = "Daily water demand", text = string.format("%s / %s", DerwenFieldPastures.fpInfoHudFormatVolume(waterUsed), DerwenFieldPastures.fpInfoHudFormatVolume(waterDemand)), accentuate = waterUnavailable }
+            { title = "Sheep/goat demand", text = string.format("%s / %s", DerwenFieldPastures.fpInfoHudFormatVolume(session.dailySheepIntakeUsedLitres or 0),
+                DerwenFieldPastures.fpInfoHudFormatVolume(session.dailySheepFoodDemandLitres or 0)), accentuate = false },
+            { title = "Cattle demand", text = string.format("%s / %s", DerwenFieldPastures.fpInfoHudFormatVolume(session.dailyCattleIntakeUsedLitres or 0),
+                DerwenFieldPastures.fpInfoHudFormatVolume(session.dailyCattleFoodDemandLitres or 0)), accentuate = false },
+            { title = "Daily water demand", text = string.format("%s / %s", DerwenFieldPastures.fpInfoHudFormatVolume(waterUsed),
+                DerwenFieldPastures.fpInfoHudFormatVolume(waterDemand)), accentuate = waterUnavailable }
         }
         if (tonumber(feedRingSnapshot.ringCount) or 0) > 0 then
-            lines[#lines + 1] = { title = DerwenFieldPastures.fpInfoHudText("fp_hud_ring_feed", "Ring feeder"), text = string.format("%s / %s", DerwenFieldPastures.fpInfoHudFormatVolume(ringRemaining), DerwenFieldPastures.fpInfoHudFormatVolume(feedRingSnapshot.capacityLitres or 0)), accentuate = ringRemaining <= 0.01 }
+            lines[#lines + 1] = { title = DerwenFieldPastures.fpInfoHudText("fp_hud_ring_feed", "Ring feeder"), text = string.format("%s / %s",
+                DerwenFieldPastures.fpInfoHudFormatVolume(ringRemaining), DerwenFieldPastures.fpInfoHudFormatVolume(feedRingSnapshot.capacityLitres or 0)), accentuate = ringRemaining <= 0.01 }
         end
         if (tonumber(waterTroughSnapshot.troughCount) or 0) > 0 then
-            lines[#lines + 1] = { title = DerwenFieldPastures.fpInfoHudText("fp_hud_water_trough", "Water trough"), text = string.format("%s / %s", DerwenFieldPastures.fpInfoHudFormatVolume(waterTroughSnapshot.currentLitres or 0), DerwenFieldPastures.fpInfoHudFormatVolume(waterTroughSnapshot.capacityLitres or 0)), accentuate = (tonumber(waterTroughSnapshot.currentLitres) or 0) <= 0.01 }
+            lines[#lines + 1] = { title = DerwenFieldPastures.fpInfoHudText("fp_hud_water_trough", "Water trough"), text = string.format("%s / %s",
+                DerwenFieldPastures.fpInfoHudFormatVolume(waterTroughSnapshot.currentLitres or 0),
+                DerwenFieldPastures.fpInfoHudFormatVolume(waterTroughSnapshot.capacityLitres or 0)), accentuate = (tonumber(waterTroughSnapshot.currentLitres) or 0) <= 0.01 }
         elseif waterDemand > 0 then
             lines[#lines + 1] = { title = DerwenFieldPastures.fpInfoHudText("fp_hud_water_trough", "Water trough"), text = "None", accentuate = true }
         end
-        if math.max(0, tonumber(session.strawLitres) or 0) + math.max(0, tonumber(session.strawBaleReserveLitres) or 0) > 0.01 or math.max(0, tonumber(session.dailyStrawDemandLitres) or 0) > 0.01 then
+        if math.max(0, tonumber(session.strawLitres) or 0) + math.max(0, tonumber(session.strawBaleReserveLitres) or 0) > 0.01 or math.max(0,
+            tonumber(session.dailyStrawDemandLitres) or 0) > 0.01 then
             lines[#lines + 1] = { title = DerwenFieldPastures.fpInfoHudText("fp_hud_straw_bedding", "Bedding"), text = manager:getBeddingHudText(session), accentuate = false }
         end
         if isPaddockSession(session) then
-            lines[#lines + 1] = { title = DerwenFieldPastures.fpInfoHudText("fp_hud_gate", "Gate"), text = session.gateSecure ~= false and DerwenFieldPastures.fpInfoHudText("fp_hud_gate_secure", "Secure") or DerwenFieldPastures.fpInfoHudText("fp_hud_gate_open", "Open"), accentuate = session.gateSecure == false }
+            lines[#lines + 1] = { title = DerwenFieldPastures.fpInfoHudText("fp_hud_gate", "Gate"), text = session.gateSecure ~= false
+                and DerwenFieldPastures.fpInfoHudText("fp_hud_gate_secure", "Secure") or DerwenFieldPastures.fpInfoHudText("fp_hud_gate_open", "Open"), accentuate = session.gateSecure == false }
         end
         return lines
     end
@@ -9098,14 +9199,16 @@ function DerwenFieldPastures.fpInfoHudBuildLines(manager, session)
             },
             {
                 title = "Daily water demand",
-                text = demandUnknown and "Unavailable" or string.format("%s / %s", DerwenFieldPastures.fpInfoHudFormatVolume(dailyWaterUsed), DerwenFieldPastures.fpInfoHudFormatVolume(dailyWaterDemand)),
+                text = demandUnknown and "Unavailable" or string.format("%s / %s", DerwenFieldPastures.fpInfoHudFormatVolume(dailyWaterUsed),
+                    DerwenFieldPastures.fpInfoHudFormatVolume(dailyWaterDemand)),
                 accentuate = waterUnavailable
             }
         }
         if (tonumber(waterTroughSnapshot.troughCount) or 0) > 0 then
             lines[#lines + 1] = {
                 title = DerwenFieldPastures.fpInfoHudText("fp_hud_water_trough", "Water trough"),
-                text = string.format("%s / %s", DerwenFieldPastures.fpInfoHudFormatVolume(waterTroughSnapshot.currentLitres or 0), DerwenFieldPastures.fpInfoHudFormatVolume(waterTroughSnapshot.capacityLitres or 0)),
+                text = string.format("%s / %s", DerwenFieldPastures.fpInfoHudFormatVolume(waterTroughSnapshot.currentLitres or 0),
+                    DerwenFieldPastures.fpInfoHudFormatVolume(waterTroughSnapshot.capacityLitres or 0)),
                 accentuate = (tonumber(waterTroughSnapshot.currentLitres) or 0) <= 0.01
             }
         elseif dailyWaterDemand > 0 then
@@ -9174,7 +9277,8 @@ function DerwenFieldPastures.fpInfoHudBuildLines(manager, session)
     if (tonumber(waterTroughSnapshot.troughCount) or 0) > 0 then
         lines[#lines + 1] = {
             title = DerwenFieldPastures.fpInfoHudText("fp_hud_water_trough", "Water trough"),
-            text = string.format("%s / %s", DerwenFieldPastures.fpInfoHudFormatVolume(waterTroughSnapshot.currentLitres or 0), DerwenFieldPastures.fpInfoHudFormatVolume(waterTroughSnapshot.capacityLitres or 0)),
+            text = string.format("%s / %s", DerwenFieldPastures.fpInfoHudFormatVolume(waterTroughSnapshot.currentLitres or 0),
+                DerwenFieldPastures.fpInfoHudFormatVolume(waterTroughSnapshot.capacityLitres or 0)),
             accentuate = (tonumber(waterTroughSnapshot.currentLitres) or 0) <= 0.01
         }
     end
@@ -10284,7 +10388,9 @@ function DerwenFieldPastures:syncPastureWelfareSession(session, applyCapacity)
         session.spwCapacityApplied = true
         self:ensureSessionFoodPools(session)
         local routeText = string.sub(tostring(session.spwIntegrationSource or ""), 1, 7) == "shared:" and "shared contract" or "direct fallback"
-        logInfo("Sheep Pasture Welfare forage capacity applied via %s: %s condition=%.0f%% factor=%.0f%% grass=%.0f/%.0fL browse=%.0f/%.0fL total=%.0f/%.0fL", routeText, getSessionLocationText(session), (tonumber(session.spwCondition) or 0) * 100, factor * 100, session.remainingGrassFeedLitres or 0, allowedGrass, session.remainingBrowseFeedLitres or 0, allowedBrowse, session.remainingFeedLitres or 0, session.totalFeedLitres or 0)
+        logInfo("Sheep Pasture Welfare forage capacity applied via %s: %s condition=%.0f%% factor=%.0f%% grass=%.0f/%.0fL browse=%.0f/%.0fL total=%.0f/%.0fL",
+            routeText, getSessionLocationText(session), (tonumber(session.spwCondition) or 0) * 100, factor * 100, session.remainingGrassFeedLitres or 0,
+            allowedGrass, session.remainingBrowseFeedLitres or 0, allowedBrowse, session.remainingFeedLitres or 0, session.totalFeedLitres or 0)
     end
 
     return snapshot
@@ -10347,7 +10453,8 @@ function DerwenFieldPastures:createPaddockSession(scan, x, z, sheepCount, farmId
     local forageRatio = tonumber(scan.forage.forageRatio) or 0
     local ownedRatio = tonumber(scan.forage.ownedRatio) or 0
     if ownedRatio < (self.PADDOCK_MIN_OWNED_RATIO or 0.95) then
-        return false, string.format("Only %.1f%% of the paddock samples are owned or tenanted by the current farm; at least %.0f%% is required.", ownedRatio * 100, (self.PADDOCK_MIN_OWNED_RATIO or 0.95) * 100)
+        return false, string.format("Only %.1f%% of the paddock samples are owned or tenanted by the current farm; at least %.0f%% is required.",
+            ownedRatio * 100, (self.PADDOCK_MIN_OWNED_RATIO or 0.95) * 100)
     end
 
     local existing = findPaddockSessionAtPosition(self, x, z)
@@ -10461,7 +10568,9 @@ function DerwenFieldPastures:createPaddockSession(scan, x, z, sheepCount, farmId
     end
 
     self.sessions[key] = session
-    logInfo("Started paddock grazing: paddock=%s totalArea=%.3fha forageArea=%.3fha forageCoverage=%.1f%% ownedCoverage=%.1f%% sheep=%d density=%.1f/ha grass=%.1fL browse=%.1fL totalFood=%.1fL gates=%d synthetic=%s", tostring(paddockId), areaSqm / 10000, forageAreaHa, forageRatio * 100, ownedRatio * 100, sheepCount, sheepCount / math.max(0.01, areaHa), grassFeed, browseFeed, totalFeed, #relevantGates, tostring(session.syntheticClosure))
+    logInfo(("Started paddock grazing: paddock=%s totalArea=%.3fha forageArea=%.3fha forageCoverage=%.1f%% ownedCoverage=%.1f%% sheep=%d "
+        .. "density=%.1f/ha grass=%.1fL browse=%.1fL totalFood=%.1fL gates=%d synthetic=%s"), tostring(paddockId), areaSqm / 10000, forageAreaHa,
+        forageRatio * 100, ownedRatio * 100, sheepCount, sheepCount / math.max(0.01, areaHa), grassFeed, browseFeed, totalFeed, #relevantGates, tostring(session.syntheticClosure))
     return true, session
 end
 
@@ -10536,7 +10645,7 @@ function DerwenFieldPastures:loadMap(name)
     installFieldPasturesSettingsHooks()
     updateFieldPasturesSettingsMenuState()
 
-    logInfo("Loaded v%s multiplayer-authoritative mixed-species community-beta candidate build with native GIANTS/RLRM AnimalClusterSystem persistence and server-authoritative RLRM DAY_CHANGED/PERIOD_CHANGED lifecycle hosting, authoritative native GIANTS/RLRM animal visuals with no manual substitute renderer, sheep/goat/cattle transfer and persistence support, cattle ground-forage and physical water-trough consumption, optional pasture-level usable bedding for sheep/goats/cattle supplied by STRAW bales or native straw blowers, bedding wear scaled by wetness/condition/shelter, bedding mitigation/shelter signals published to Pasture Welfare while Pasture Welfare remains authoritative for poaching/welfare, cattle browse/supplements/health/milk/manure effects deferred, mixed sheep/goat+cattle occupancy enabled with shared forage/water/bedding and species-specific food demand, empty-trailer mixed-pasture animal-type selection available through F1 actions, fence-anywhere paddocks, native FOOD-place ring feeding for sheep/goats, physical water-trough supply, RWSM-aware demand, visible bush depletion and pasture info HUD. Benefit=%s.", self.VERSION, getBenefitSettingText())
+    logInfo("Loaded Freeform Pastures v%s. Benefit=%s.", self.VERSION, getBenefitSettingText())
     if g_server ~= nil then
         -- Use the GIANTS AnimalClusterSystem directly. RLRM overwrites this
         -- system's native save/load methods, so no access to RLRM-private Lua
@@ -10819,7 +10928,8 @@ function DerwenFieldPastures:update(dt)
             session.nativeVisualFallbackRequested = false
             if session.nativeVisualValidationFailureLogged ~= true then
                 session.nativeVisualValidationFailureLogged = true
-                logWarning("RLRM native husbandry created no live animal visuals in %s. Freeform Pastures has no substitute/manual renderer; the authoritative native visual route will be retried.", getSessionLocationText(session))
+                logWarning(("RLRM native husbandry created no live animal visuals in %s. Freeform Pastures has no substitute/manual renderer; the "
+                    .. "authoritative native visual route will be retried."), getSessionLocationText(session))
             end
             deleteVisualSheep(session)
         end
@@ -10873,7 +10983,8 @@ function DerwenFieldPastures:update(dt)
     if self.statusTimer >= self.STATUS_INTERVAL_MS then
         self.statusTimer = 0
         for _, session in pairs(self.sessions) do
-            dbg("Session %s: sheep=%d feed=%s remaining=%.1fL damagedPatches=%d", tostring(session.fieldId), session.sheepCount or 0, formatPct(session.feedPercent or 0), session.remainingFeedLitres or 0, session.damagePatches or 0)
+            dbg("Session %s: sheep=%d feed=%s remaining=%.1fL damagedPatches=%d", tostring(session.fieldId), session.sheepCount or 0,
+                formatPct(session.feedPercent or 0), session.remainingFeedLitres or 0, session.damagePatches or 0)
         end
     end
 end
@@ -10962,7 +11073,9 @@ function DerwenFieldPastures:createSession(field, x, z, sheepCount, spawnVisuals
     self.sessions[fieldId] = session
 
     logInfo("Started field grazing: field=%s area=%.2f ha sheep=%d feed=%.0f L", tostring(fieldId), areaHa, sheepCount, totalFeed)
-    dbg("Field grazing details: cover=%s(%s) growth=%s mode=%s feedMultiplier=%.2f density=%.1f/ha feedPerHa=%.1fL dailyNeed=%.1fL searchRadius=%.1fm", tostring(fruitName), tostring(fruitTypeIndex), tostring(growthState), tostring(rule ~= nil and rule.mode or "unknown"), feedMultiplier, sheepCount / math.max(0.1, areaHa), feedLitresPerHa, sheepCount * self.SHEEP_DAILY_INTAKE_L, searchRadius)
+    dbg("Field grazing details: cover=%s(%s) growth=%s mode=%s feedMultiplier=%.2f density=%.1f/ha feedPerHa=%.1fL dailyNeed=%.1fL searchRadius=%.1fm",
+        tostring(fruitName), tostring(fruitTypeIndex), tostring(growthState), tostring(rule ~= nil and rule.mode or "unknown"), feedMultiplier,
+        sheepCount / math.max(0.1, areaHa), feedLitresPerHa, sheepCount * self.SHEEP_DAILY_INTAKE_L, searchRadius)
     if spawnVisuals ~= false then
         spawnVisualSheep(session, nil)
     end
@@ -11045,7 +11158,8 @@ function DerwenFieldPastures:processMixedGrazingTick(session, intervalMs, nutrit
 
     if session.mixedSpeciesWelfareNoticeShown ~= true then
         session.mixedSpeciesWelfareNoticeShown = true
-        logInfo("Mixed-species pasture active in %s: sheep/goats=%d cattle=%d. RLRM identity/persistence and native visuals remain authoritative; mixed-species Pasture Welfare/health effects are deliberately deferred in this beta.", getSessionLocationText(session), sheepCount, cattleCount)
+        logInfo(("Mixed-species pasture active in %s: sheep/goats=%d cattle=%d. RLRM identity/persistence and native visuals remain authoritative; "
+            .. "mixed-species Pasture Welfare/health effects are not simulated."), getSessionLocationText(session), sheepCount, cattleCount)
     end
 
     local hours = getGrazingElapsedHours(session, intervalMs)
@@ -11101,10 +11215,16 @@ function DerwenFieldPastures:processMixedGrazingTick(session, intervalMs, nutrit
 
     if session.mixedDemandLogged ~= true then
         session.mixedDemandLogged = true
-        logInfo("Mixed-species demand for %s: sheep/goats=%d food=%.1f L/day; cattle=%d food=%.1f L/day; shared water=%.1f L/day; shared bedding wear=%.1f L/day. Sheep/goats retain ring-feed/browse access; cattle use ground forage only.", getSessionLocationText(session), sheepCount, sheepDemand, cattleCount, cattleDemand, tonumber(session.dailyWaterDemandLitres) or 0, tonumber(session.dailyStrawDemandLitres) or 0)
+        logInfo(("Mixed-species demand for %s: sheep/goats=%d food=%.1f L/day; cattle=%d food=%.1f L/day; shared water=%.1f L/day; shared bedding "
+            .. "wear=%.1f L/day. Sheep/goats retain ring-feed/browse access; cattle use ground forage only."), getSessionLocationText(session),
+            sheepCount, sheepDemand, cattleCount, cattleDemand, tonumber(session.dailyWaterDemandLitres) or 0, tonumber(session.dailyStrawDemandLitres) or 0)
     end
 
-    dbg("Mixed graze tick %s animals=%d sheep/goats=%d cattle=%d sheepFood=%.3f/%.3fL cattleFood=%.3f/%.3fL grass(sheep/cattle)=%.3f/%.3fL browse=%.3fL ring=%.3fL water=%.3f/%.3fL bedding=%.3f/%.3fL remainingGrass=%.1fL remainingBrowse=%.1fL", getSessionLocationText(session), totalCount, sheepCount, cattleCount, sheepConsumed, sheepRequest, cattleConsumed, cattleRequest, sheepGrass, cattleGrass, sheepBrowse, sheepSupplement, waterConsumed or 0, waterRequested or 0, beddingConsumed or 0, beddingRequested or 0, tonumber(session.remainingGrassFeedLitres) or 0, tonumber(session.remainingBrowseFeedLitres) or 0)
+    dbg(("Mixed graze tick %s animals=%d sheep/goats=%d cattle=%d sheepFood=%.3f/%.3fL cattleFood=%.3f/%.3fL grass(sheep/cattle)=%.3f/%.3fL "
+        .. "browse=%.3fL ring=%.3fL water=%.3f/%.3fL bedding=%.3f/%.3fL remainingGrass=%.1fL remainingBrowse=%.1fL"), getSessionLocationText(session),
+        totalCount, sheepCount, cattleCount, sheepConsumed, sheepRequest, cattleConsumed, cattleRequest, sheepGrass, cattleGrass, sheepBrowse,
+        sheepSupplement, waterConsumed or 0, waterRequested or 0, beddingConsumed or 0, beddingRequested or 0, tonumber(session.remainingGrassFeedLitres) or 0,
+        tonumber(session.remainingBrowseFeedLitres) or 0)
 end
 
 function DerwenFieldPastures:processCattleGrazingTick(session, intervalMs, nutritionPaused)
@@ -11137,7 +11257,9 @@ function DerwenFieldPastures:processCattleGrazingTick(session, intervalMs, nutri
     if session.cattleWaterDemandLogged ~= true then
         session.cattleWaterDemandLogged = true
         if waterDemand > 0 then
-            logInfo("Cattle water enabled for %s: native/RLRM demand=%.1f L/day (%s). Physical Freeform water troughs are authoritative; RWSM weather scaling is active. Water supply does not affect cattle health/welfare in this beta.", getSessionLocationText(session), waterDemand, tostring(session.dailyWaterDemandSource or "native animal demand"))
+            logInfo(("Cattle water enabled for %s: native/RLRM demand=%.1f L/day (%s). Physical Freeform water troughs are authoritative; RWSM "
+                .. "weather scaling is active. Water supply does not affect cattle health/welfare."), getSessionLocationText(session), waterDemand,
+                tostring(session.dailyWaterDemandSource or "native animal demand"))
         else
             logWarning("No native/RLRM cattle water demand could be resolved for %s. Water consumption is paused rather than applying a species fallback.", getSessionLocationText(session))
         end
@@ -11146,7 +11268,9 @@ function DerwenFieldPastures:processCattleGrazingTick(session, intervalMs, nutri
         session.cattleBeddingLogged = true
         local baseBeddingDemand = math.max(0, tonumber(session.dailyStrawBaseDemandLitres) or 0)
         local effectiveBeddingDemand = math.max(0, tonumber(session.dailyStrawDemandLitres) or 0)
-        logInfo("Optional cattle bedding enabled for %s: native/RLRM base wear=%.1f L/day, environmental wear=%.1f L/day (x%.2f). Bedding is optional; zero bedding does not penalise cattle health/welfare in Freeform.", getSessionLocationText(session), baseBeddingDemand, effectiveBeddingDemand, tonumber(session.beddingWearMultiplier) or 1)
+        logInfo(("Optional cattle bedding enabled for %s: native/RLRM base wear=%.1f L/day, environmental wear=%.1f L/day (x%.2f). Bedding is "
+            .. "optional; zero bedding does not penalise cattle health/welfare in Freeform."), getSessionLocationText(session), baseBeddingDemand,
+            effectiveBeddingDemand, tonumber(session.beddingWearMultiplier) or 1)
     end
     local dayIndex = getFieldPasturesDayIndex()
     if session.dailyIntakeDayIndex ~= dayIndex then
@@ -11170,7 +11294,9 @@ function DerwenFieldPastures:processCattleGrazingTick(session, intervalMs, nutri
 
     if session.cattleFoodDemandLogged ~= true then
         session.cattleFoodDemandLogged = true
-        logInfo("Cattle grazing enabled for %s: %d cattle native/RLRM food demand=%.1f L/day (%s). Ground forage, physical water troughs and optional generic bedding are active; browse, ring feeding, cattle welfare/health effects, milk and manure remain deferred in this beta.", getSessionLocationText(session), math.max(0, math.floor(tonumber(session.sheepCount) or 0)), dailyCap, tostring(demandSource))
+        logInfo(("Cattle grazing enabled for %s: %d cattle native/RLRM food demand=%.1f L/day (%s). Ground forage, physical water troughs and "
+            .. "optional generic bedding are active; browse, ring feeding, cattle welfare/health effects, milk and manure are not simulated."),
+            getSessionLocationText(session), math.max(0, math.floor(tonumber(session.sheepCount) or 0)), dailyCap, tostring(demandSource))
     end
 
     local dailyRemaining = math.max(0, dailyCap - (tonumber(session.dailyIntakeUsedLitres) or 0))
@@ -11211,13 +11337,16 @@ function DerwenFieldPastures:processCattleGrazingTick(session, intervalMs, nutri
     local groundRemaining = math.max(0, tonumber(session.remainingGrassFeedLitres) or 0)
     if groundRemaining <= 0.01 and session.cattleGroundForageExhaustedMessageShown ~= true then
         session.cattleGroundForageExhaustedMessageShown = true
-        logInfo("Ground forage is exhausted in %s for cattle. Browse and ring-feeder supplements are intentionally not used in this test build.", getSessionLocationText(session))
+        logInfo("Ground forage is exhausted in %s for cattle. These animals rely on ground forage.", getSessionLocationText(session))
         showWarningMessage(string.format("Freeform Pastures: cattle have exhausted the ground forage in %s.", getSessionLocationText(session)))
     elseif groundRemaining > 0.01 then
         session.cattleGroundForageExhaustedMessageShown = false
     end
 
-    dbg("Cattle graze tick %s gameHours=%.3f paused=%s food=%.3f/%.3fL today=%.1f/%.1fL groundRemaining=%.1fL foodFactor=%.0f%% water=%.3f/%.3fL waterFactor=%.0f%% foodSource=%s waterSource=%s", getSessionLocationText(session), hours, tostring(nutritionPaused), consumed, requested, session.dailyIntakeUsedLitres or 0, dailyCap, groundRemaining, intakeRatio * 100, waterConsumed or 0, waterRequested or 0, (waterSupplyFactor or 1) * 100, tostring(demandSource), tostring(session.dailyWaterDemandSource or "none"))
+    dbg(("Cattle graze tick %s gameHours=%.3f paused=%s food=%.3f/%.3fL today=%.1f/%.1fL groundRemaining=%.1fL foodFactor=%.0f%% "
+        .. "water=%.3f/%.3fL waterFactor=%.0f%% foodSource=%s waterSource=%s"), getSessionLocationText(session), hours, tostring(nutritionPaused),
+        consumed, requested, session.dailyIntakeUsedLitres or 0, dailyCap, groundRemaining, intakeRatio * 100, waterConsumed or 0, waterRequested or 0,
+        (waterSupplyFactor or 1) * 100, tostring(demandSource), tostring(session.dailyWaterDemandSource or "none"))
 end
 
 function DerwenFieldPastures:processAlpacaGrazingTick(session, intervalMs, nutritionPaused)
@@ -11271,7 +11400,9 @@ function DerwenFieldPastures:processAlpacaGrazingTick(session, intervalMs, nutri
     if session.alpacaWaterDemandLogged ~= true then
         session.alpacaWaterDemandLogged = true
         if waterDemand > 0 then
-            logInfo("Alpaca water enabled for %s: native/RLRM demand=%.1f L/day (%s). Physical Freeform water troughs are authoritative; RWSM weather scaling is active. Water supply does not affect alpaca health/welfare in this beta.", getSessionLocationText(session), waterDemand, tostring(session.dailyWaterDemandSource or "native animal demand"))
+            logInfo(("Alpaca water enabled for %s: native/RLRM demand=%.1f L/day (%s). Physical Freeform water troughs are authoritative; RWSM "
+                .. "weather scaling is active. Water supply does not affect alpaca health/welfare."), getSessionLocationText(session), waterDemand,
+                tostring(session.dailyWaterDemandSource or "native animal demand"))
         else
             logWarning("No native/RLRM alpaca water demand could be resolved for %s. Water consumption is paused rather than applying a species fallback.", getSessionLocationText(session))
         end
@@ -11280,7 +11411,9 @@ function DerwenFieldPastures:processAlpacaGrazingTick(session, intervalMs, nutri
         session.alpacaBeddingLogged = true
         local baseBeddingDemand = math.max(0, tonumber(session.dailyStrawBaseDemandLitres) or 0)
         local effectiveBeddingDemand = math.max(0, tonumber(session.dailyStrawDemandLitres) or 0)
-        logInfo("Optional alpaca bedding enabled for %s: native/RLRM base wear=%.1f L/day, environmental wear=%.1f L/day (x%.2f). Bedding is optional; zero bedding does not penalise alpaca health/welfare in Freeform.", getSessionLocationText(session), baseBeddingDemand, effectiveBeddingDemand, tonumber(session.beddingWearMultiplier) or 1)
+        logInfo(("Optional alpaca bedding enabled for %s: native/RLRM base wear=%.1f L/day, environmental wear=%.1f L/day (x%.2f). Bedding is "
+            .. "optional; zero bedding does not penalise alpaca health/welfare in Freeform."), getSessionLocationText(session), baseBeddingDemand,
+            effectiveBeddingDemand, tonumber(session.beddingWearMultiplier) or 1)
     end
     local dayIndex = getFieldPasturesDayIndex()
     if session.dailyIntakeDayIndex ~= dayIndex then
@@ -11305,7 +11438,9 @@ function DerwenFieldPastures:processAlpacaGrazingTick(session, intervalMs, nutri
 
     if session.alpacaFoodDemandLogged ~= true then
         session.alpacaFoodDemandLogged = true
-        logInfo("Alpaca grazing enabled for %s: %d alpaca native/RLRM food demand=%.1f L/day (%s). Ground forage, physical water troughs and optional generic bedding are active; browse, ring feeding, alpaca welfare/health effects, milk and manure remain deferred in this beta.", getSessionLocationText(session), math.max(0, math.floor(tonumber(session.sheepCount) or 0)), dailyCap, tostring(demandSource))
+        logInfo(("Alpaca grazing enabled for %s: %d alpaca native/RLRM food demand=%.1f L/day (%s). Ground forage, physical water troughs and "
+            .. "optional generic bedding are active; browse, ring feeding, alpaca welfare/health effects, milk and manure are not simulated."),
+            getSessionLocationText(session), math.max(0, math.floor(tonumber(session.sheepCount) or 0)), dailyCap, tostring(demandSource))
     end
 
     local dailyRemaining = math.max(0, dailyCap - (tonumber(session.dailyIntakeUsedLitres) or 0))
@@ -11346,13 +11481,16 @@ function DerwenFieldPastures:processAlpacaGrazingTick(session, intervalMs, nutri
     local groundRemaining = math.max(0, tonumber(session.remainingGrassFeedLitres) or 0)
     if groundRemaining <= 0.01 and session.alpacaGroundForageExhaustedMessageShown ~= true then
         session.alpacaGroundForageExhaustedMessageShown = true
-        logInfo("Ground forage is exhausted in %s for alpaca. Browse and ring-feeder supplements are intentionally not used in this test build.", getSessionLocationText(session))
+        logInfo("Ground forage is exhausted in %s for alpaca. These animals rely on ground forage.", getSessionLocationText(session))
         showWarningMessage(string.format("Freeform Pastures: alpaca have exhausted the ground forage in %s.", getSessionLocationText(session)))
     elseif groundRemaining > 0.01 then
         session.alpacaGroundForageExhaustedMessageShown = false
     end
 
-    dbg("Alpaca graze tick %s gameHours=%.3f paused=%s food=%.3f/%.3fL today=%.1f/%.1fL groundRemaining=%.1fL foodFactor=%.0f%% water=%.3f/%.3fL waterFactor=%.0f%% foodSource=%s waterSource=%s", getSessionLocationText(session), hours, tostring(nutritionPaused), consumed, requested, session.dailyIntakeUsedLitres or 0, dailyCap, groundRemaining, intakeRatio * 100, waterConsumed or 0, waterRequested or 0, (waterSupplyFactor or 1) * 100, tostring(demandSource), tostring(session.dailyWaterDemandSource or "none"))
+    dbg(("Alpaca graze tick %s gameHours=%.3f paused=%s food=%.3f/%.3fL today=%.1f/%.1fL groundRemaining=%.1fL foodFactor=%.0f%% "
+        .. "water=%.3f/%.3fL waterFactor=%.0f%% foodSource=%s waterSource=%s"), getSessionLocationText(session), hours, tostring(nutritionPaused),
+        consumed, requested, session.dailyIntakeUsedLitres or 0, dailyCap, groundRemaining, intakeRatio * 100, waterConsumed or 0, waterRequested or 0,
+        (waterSupplyFactor or 1) * 100, tostring(demandSource), tostring(session.dailyWaterDemandSource or "none"))
 end
 
 function DerwenFieldPastures:processGrazingTick(session, intervalMs, nutritionPaused)
@@ -11416,7 +11554,7 @@ function DerwenFieldPastures:processGrazingTick(session, intervalMs, nutritionPa
     local grassConsumed = 0
     local browseConsumed = 0
     if not nutritionPaused then
-        -- Supplemental ring feed is consumed first in this test build. This
+        -- Supplemental ring feed is consumed first. This
         -- reduces grazing pressure without altering the natural forage pools.
         supplementalConsumed = self:consumeFeedRingFood(session, effectiveRequested)
         local pastureRequested = math.max(0, effectiveRequested - supplementalConsumed)
@@ -11518,9 +11656,22 @@ function DerwenFieldPastures:processGrazingTick(session, intervalMs, nutritionPa
 
     refreshVisualSheepTargets(session)
 
-    dbg("Graze tick field=%s gameHours=%.3f paused=%s consumed=%.3fL (ring=%.3f grass=%.3f browse=%.3f bushShare=%.0f%% pref=%.0f%% goats=%.0f%%) today=%.1f/%.1fL feed=%s remainingGrass=%.1fL remainingBrowse=%.1fL grassPatches=%d bushRemoved=%d totalBushRemoved=%d bushCandidates=%d bushCredit=%.1fL weeded=%d benefit=%s/%s setting=%s", tostring(session.fieldId), hours, tostring(nutritionPaused), consumed, supplementalConsumed, grassConsumed, browseConsumed, (tonumber(session.lastBushBrowseShare) or 0) * 100, (tonumber(session.lastBrowsePreference) or 0) * 100, (tonumber(session.lastGoatRatio) or 0) * 100, session.dailyIntakeUsedLitres or 0, dailyCap or 0, formatPct(session.feedPercent), session.remainingGrassFeedLitres or 0, session.remainingBrowseFeedLitres or 0, damagedThisTick, depletedBushPatches, tonumber(session.bushPatchesDepleted) or 0, tonumber(session.lastBushDepletionCandidateCount) or 0, tonumber(session.bushDepletionCreditLitres) or 0, weededThisTick, tostring(session.grazingBenefitProgress or 0), tostring(self.FERTILITY_PATCH_REQUIREMENT), getBenefitSettingText())
-    dbg("Water tick field=%s consumed=%.3f/%.3fL waterFactor=%.0f%% animalFactor=%.0f%% today=%.1f/%.1fL", tostring(session.fieldId), waterConsumed or 0, waterRequested or 0, (waterSupplyFactor or 1) * 100, (session.lastAnimalFactor or 1) * 100, session.dailyWaterUsedLitres or 0, session.dailyWaterDemandLitres or 0)
-    dbg("Bedding tick field=%s applied=%.1fL consumed=%.3f/%.3fL supply=%.0f%% today=%.1f/%.1fL wear=x%.2f wet=%.0f%% condition=%.0f%% shelter=%.0f%% poachingMitigation=%.0f%% shelterBonus=%.0f%% source=%s", tostring(session.fieldId), tonumber(session.strawLitres) or 0, strawConsumed or 0, strawRequested or 0, (strawSupplyFactor or 1) * 100, session.dailyStrawUsedLitres or 0, session.dailyStrawDemandLitres or 0, tonumber(session.beddingWearMultiplier) or 1, (tonumber(session.beddingWetness) or 0) * 100, (tonumber(session.beddingCondition) or 1) * 100, (tonumber(session.beddingShelterScore) or 0) * 100, (tonumber(session.beddingPoachingMitigation) or 0) * 100, (tonumber(session.beddingShelterBonus) or 0) * 100, tostring(session.dailyStrawDemandSource or "unknown"))
+    dbg(("Graze tick field=%s gameHours=%.3f paused=%s consumed=%.3fL (ring=%.3f grass=%.3f browse=%.3f bushShare=%.0f%% pref=%.0f%% "
+        .. "goats=%.0f%%) today=%.1f/%.1fL feed=%s remainingGrass=%.1fL remainingBrowse=%.1fL grassPatches=%d bushRemoved=%d totalBushRemoved=%d "
+        .. "bushCandidates=%d bushCredit=%.1fL weeded=%d benefit=%s/%s setting=%s"), tostring(session.fieldId), hours, tostring(nutritionPaused),
+        consumed, supplementalConsumed, grassConsumed, browseConsumed, (tonumber(session.lastBushBrowseShare) or 0) * 100,
+        (tonumber(session.lastBrowsePreference) or 0) * 100, (tonumber(session.lastGoatRatio) or 0) * 100, session.dailyIntakeUsedLitres or 0,
+        dailyCap or 0, formatPct(session.feedPercent), session.remainingGrassFeedLitres or 0, session.remainingBrowseFeedLitres or 0, damagedThisTick,
+        depletedBushPatches, tonumber(session.bushPatchesDepleted) or 0, tonumber(session.lastBushDepletionCandidateCount) or 0,
+        tonumber(session.bushDepletionCreditLitres) or 0, weededThisTick, tostring(session.grazingBenefitProgress or 0), tostring(self.FERTILITY_PATCH_REQUIREMENT), getBenefitSettingText())
+    dbg("Water tick field=%s consumed=%.3f/%.3fL waterFactor=%.0f%% animalFactor=%.0f%% today=%.1f/%.1fL", tostring(session.fieldId), waterConsumed or 0,
+        waterRequested or 0, (waterSupplyFactor or 1) * 100, (session.lastAnimalFactor or 1) * 100, session.dailyWaterUsedLitres or 0, session.dailyWaterDemandLitres or 0)
+    dbg(("Bedding tick field=%s applied=%.1fL consumed=%.3f/%.3fL supply=%.0f%% today=%.1f/%.1fL wear=x%.2f wet=%.0f%% condition=%.0f%% "
+        .. "shelter=%.0f%% poachingMitigation=%.0f%% shelterBonus=%.0f%% source=%s"), tostring(session.fieldId), tonumber(session.strawLitres) or 0,
+        strawConsumed or 0, strawRequested or 0, (strawSupplyFactor or 1) * 100, session.dailyStrawUsedLitres or 0, session.dailyStrawDemandLitres or 0,
+        tonumber(session.beddingWearMultiplier) or 1, (tonumber(session.beddingWetness) or 0) * 100, (tonumber(session.beddingCondition) or 1) * 100,
+        (tonumber(session.beddingShelterScore) or 0) * 100, (tonumber(session.beddingPoachingMitigation) or 0) * 100, (tonumber(session.beddingShelterBonus) or 0) * 100,
+        tostring(session.dailyStrawDemandSource or "unknown"))
     local feedRingSnapshot = self:getFeedRingFoodSnapshot(session)
     local combinedAvailableFeed = math.max(0, tonumber(session.remainingFeedLitres) or 0) + math.max(0, tonumber(feedRingSnapshot.currentLitres) or 0)
     if combinedAvailableFeed <= 0 and session.feedExhaustedMessageShown ~= true then
@@ -11583,9 +11734,13 @@ function DerwenFieldPastures:consoleCommandVisualInfo()
         return "No visual metadata"
     end
 
-    logInfo("Visual info: source=%s animalConfig=%s visualIndex=%s animationReady=%s animation=%s locomotion=%s animationXml=%s skeleton=%s mesh=%s shader=%s", tostring(info.source), tostring(info.animalConfig), tostring(info.visualAnimalIndex), tostring(info.animationReady == true), tostring(info.animationFilename), tostring(info.locomotionFilename), tostring(info.animationXmlFilename), tostring(info.skeletonIndex), tostring(info.meshIndex), tostring(info.shaderIndex))
+    logInfo("Visual info: source=%s animalConfig=%s visualIndex=%s animationReady=%s animation=%s locomotion=%s animationXml=%s skeleton=%s mesh=%s shader=%s",
+        tostring(info.source), tostring(info.animalConfig), tostring(info.visualAnimalIndex), tostring(info.animationReady == true),
+        tostring(info.animationFilename), tostring(info.locomotionFilename), tostring(info.animationXmlFilename), tostring(info.skeletonIndex),
+        tostring(info.meshIndex), tostring(info.shaderIndex))
     if info.clipCandidates ~= nil then
-        logInfo("Visual animation clips: idle=%d graze=%d walk=%d", info.clipCandidates.idle ~= nil and #info.clipCandidates.idle or 0, info.clipCandidates.graze ~= nil and #info.clipCandidates.graze or 0, info.clipCandidates.walk ~= nil and #info.clipCandidates.walk or 0)
+        logInfo("Visual animation clips: idle=%d graze=%d walk=%d", info.clipCandidates.idle ~= nil and #info.clipCandidates.idle or 0,
+            info.clipCandidates.graze ~= nil and #info.clipCandidates.graze or 0, info.clipCandidates.walk ~= nil and #info.clipCandidates.walk or 0)
     end
 
     local activeAnimations = 0
@@ -11691,7 +11846,8 @@ function DerwenFieldPastures:consoleCommandVegetation()
     local forage = fpPaddockSampleForage(polygon, areaSqm, polygon2D)
     local profile = DerwenFieldPastures.Vegetation.buildProfile(self, polygon, areaSqm, forage, polygon2D)
     DerwenFieldPastures.Vegetation.logProfile(label, profile)
-    logInfo("Vegetation forage sample breakdown %s: grass=%d meadow=%d alfalfa=%d other=%d fruitLayers=%s", label, forage.grassSamples or 0, forage.meadowSamples or 0, forage.alfalfaSamples or 0, forage.otherSamples or 0, DerwenFieldPastures.Vegetation.formatCounts(forage.fruitNameSamples))
+    logInfo("Vegetation forage sample breakdown %s: grass=%d meadow=%d alfalfa=%d other=%d fruitLayers=%s", label, forage.grassSamples or 0,
+        forage.meadowSamples or 0, forage.alfalfaSamples or 0, forage.otherSamples or 0, DerwenFieldPastures.Vegetation.formatCounts(forage.fruitNameSamples))
 
     if session ~= nil then
         self:applyBrowseProfileToSession(session, profile, true)
@@ -11703,14 +11859,16 @@ function DerwenFieldPastures:consoleCommandVegetation()
         self.lastPaddockScan.vegetationProfile = profile
     end
 
-    return string.format("Trees %d, bushes %.1f%%, browse %.0fL, shelter preview %.0f%%", profile.treeCount or 0, (profile.bushRatio or 0) * 100, profile.totalBrowseCapacityLitres or 0, (profile.shelterScore or 0) * 100)
+    return string.format("Trees %d, bushes %.1f%%, browse %.0fL, shelter preview %.0f%%", profile.treeCount or 0, (profile.bushRatio or 0) * 100,
+        profile.totalBrowseCapacityLitres or 0, (profile.shelterScore or 0) * 100)
 end
 
 function DerwenFieldPastures:consoleCommandStatus()
     logInfo("Benefit setting=%s", getBenefitSettingText())
     local seasonal = self:getSeasonalAvailability(nil)
     local monthName = self.MONTH_NAMES[seasonal.period] or tostring(seasonal.period)
-    logInfo("Seasonal availability month=%s seasonPeriod=%d progress=%.0f%% daysPerMonth=%d grass=%.0f%% bushBrowse=%.0f%% treeBrowse=%.0f%%", monthName, seasonal.seasonPeriod or 0, seasonal.progress * 100, seasonal.daysPerPeriod, seasonal.grassFactor * 100, seasonal.bushFactor * 100, seasonal.treeFactor * 100)
+    logInfo("Seasonal availability month=%s seasonPeriod=%d progress=%.0f%% daysPerMonth=%d grass=%.0f%% bushBrowse=%.0f%% treeBrowse=%.0f%%",
+        monthName, seasonal.seasonPeriod or 0, seasonal.progress * 100, seasonal.daysPerPeriod, seasonal.grassFactor * 100, seasonal.bushFactor * 100, seasonal.treeFactor * 100)
     local count = 0
     for _, session in pairs(self.sessions) do
         count = count + 1
@@ -11744,21 +11902,46 @@ function DerwenFieldPastures:consoleCommandStatus()
         self:ensureSessionFoodPools(session)
         local appliedAnimalFactor = tonumber(session.lastAppliedAnimalFactor)
         local appliedAnimalFactorText = appliedAnimalFactor ~= nil and string.format("%.0f%%", math.max(0, math.min(1, appliedAnimalFactor)) * 100) or "n/a"
-        logInfo("Field=%s area=%.2fha cover=%s growth=%s(%s) mode=%s feedPerHa=%.1fL multiplier=%.2f animals=%d feed=%s remaining=%.1fL grass=%.1f/%.1fL browse=%.1f/%.1fL intakeToday=%.1f/%.1fL animalFactorApplied=%s healthHours=%d grassPatches=%d bushPatches=%d credit=%.1fL fertility=%s fertPatches=%d visuals=%d spread=%.1fm state=%s", tostring(session.fieldId), session.areaHa or 0, tostring(currentFruitName), tostring(currentGrowthState), getGrowthStateName(currentFruitTypeIndex, currentGrowthState), tostring(session.grazingMode or "unknown"), tonumber(session.feedLitresPerHa) or 0, tonumber(session.feedMultiplier) or 1, session.sheepCount or 0, formatPct(session.feedPercent or 0), session.remainingFeedLitres or 0, session.remainingGrassFeedLitres or 0, session.grassFeedLitres or 0, session.remainingBrowseFeedLitres or 0, session.browseFeedLitres or 0, session.dailyIntakeUsedLitres or 0, dailyCap, appliedAnimalFactorText, tonumber(session.healthUpdateCount) or 0, session.damagePatches or 0, tonumber(session.bushPatchesDepleted) or 0, tonumber(session.bushDepletionCreditLitres) or 0, fertilityText, session.fertilityPatches or 0, session.visualSheepCount or 0, getSessionSearchRadius(session), tostring(windowText))
+        logInfo(("Field=%s area=%.2fha cover=%s growth=%s(%s) mode=%s feedPerHa=%.1fL multiplier=%.2f animals=%d feed=%s remaining=%.1fL "
+            .. "grass=%.1f/%.1fL browse=%.1f/%.1fL intakeToday=%.1f/%.1fL animalFactorApplied=%s healthHours=%d grassPatches=%d bushPatches=%d "
+            .. "credit=%.1fL fertility=%s fertPatches=%d visuals=%d spread=%.1fm state=%s"), tostring(session.fieldId), session.areaHa or 0,
+            tostring(currentFruitName), tostring(currentGrowthState), getGrowthStateName(currentFruitTypeIndex, currentGrowthState),
+            tostring(session.grazingMode or "unknown"), tonumber(session.feedLitresPerHa) or 0, tonumber(session.feedMultiplier) or 1,
+            session.sheepCount or 0, formatPct(session.feedPercent or 0), session.remainingFeedLitres or 0, session.remainingGrassFeedLitres or 0,
+            session.grassFeedLitres or 0, session.remainingBrowseFeedLitres or 0, session.browseFeedLitres or 0, session.dailyIntakeUsedLitres or 0,
+            dailyCap, appliedAnimalFactorText, tonumber(session.healthUpdateCount) or 0, session.damagePatches or 0, tonumber(session.bushPatchesDepleted) or 0,
+            tonumber(session.bushDepletionCreditLitres) or 0, fertilityText, session.fertilityPatches or 0, session.visualSheepCount or 0, getSessionSearchRadius(session), tostring(windowText))
         if self:isMixedSpeciesSession(session) then
             local mixedSheep, mixedCattle = self:getSessionSpeciesCounts(session)
-            logInfo("Mixed species: sheep/goats=%d cattle=%d sheep/goatFood=%.1f/%.1fL cattleFood=%.1f/%.1fL sharedWater=%.1fL/day sharedBeddingWear=%.1fL/day", mixedSheep, mixedCattle, tonumber(session.dailySheepIntakeUsedLitres) or 0, tonumber(session.dailySheepFoodDemandLitres) or 0, tonumber(session.dailyCattleIntakeUsedLitres) or 0, tonumber(session.dailyCattleFoodDemandLitres) or 0, tonumber(session.dailyWaterDemandLitres) or 0, tonumber(session.dailyStrawDemandLitres) or 0)
+            logInfo("Mixed species: sheep/goats=%d cattle=%d sheep/goatFood=%.1f/%.1fL cattleFood=%.1f/%.1fL sharedWater=%.1fL/day sharedBeddingWear=%.1fL/day",
+                mixedSheep, mixedCattle, tonumber(session.dailySheepIntakeUsedLitres) or 0, tonumber(session.dailySheepFoodDemandLitres) or 0,
+                tonumber(session.dailyCattleIntakeUsedLitres) or 0, tonumber(session.dailyCattleFoodDemandLitres) or 0, tonumber(session.dailyWaterDemandLitres) or 0,
+                tonumber(session.dailyStrawDemandLitres) or 0)
         end
         local outcome = DerwenFieldPastures.captureGrazingAnimalOutcomeSnapshot(session)
         local healthText = outcome.averageHealth ~= nil and string.format("%.1f%%", outcome.averageHealth * 100) or "n/a"
         local weightText = outcome.averageWeightKg ~= nil and string.format("%.2fkg", outcome.averageWeightKg) or "n/a"
         local thresholdText = outcome.averageHealthThreshold ~= nil and string.format("%.0f%%", outcome.averageHealthThreshold * 100) or "n/a"
         local geneticProductivityText = outcome.averageGeneticProductivity ~= nil and string.format("%.0f%%", outcome.averageGeneticProductivity * 100) or "n/a"
-        local pastureLimitedPotentialText = outcome.averageGeneticProductivity ~= nil and string.format("%.0f%%", outcome.averageGeneticProductivity * math.max(0, math.min(1, tonumber(session.lastAnimalFactor) or 1)) * 100) or "n/a"
-        logInfo("Animal environment: food=%.0f%% welfareAdjustedFood=%.0f%% water=%.0f%% final=%.0f%% applied=%s authority=%s avgHealth=%s avgWeight=%s healthThreshold=%s geneticProductivity=%s pastureLimitedGeneticPotential=%s", (tonumber(session.lastFoodSupplyFactor) or 1) * 100, (tonumber(session.lastWelfareAdjustedFoodFactor) or tonumber(session.lastFoodSupplyFactor) or 1) * 100, (tonumber(session.lastWaterSupplyFactor) or 1) * 100, (tonumber(session.lastAnimalFactor) or 1) * 100, appliedAnimalFactorText, tostring(outcome.authority or "unknown"), healthText, weightText, thresholdText, geneticProductivityText, pastureLimitedPotentialText)
-        logInfo("Native livestock food demand=%.1f L/day source=%s sustainableOutlook=%.1f days equivalents=%.2f baseCapacity=%d safeCapacity=%d stockingLoad=%.0f%% groundPressure=%.0f%% foragePressure=%.0f%% overallPressure=%.0f%%", dailyCap, tostring(demandSource), tonumber(session.sustainableGrazingDaysRemaining) or 0, tonumber(session.standardSheepEquivalents) or 0, math.floor((tonumber(session.baseOutdoorCapacity) or tonumber(session.recommendedMaxAnimals) or 0) + 0.5), math.floor((tonumber(session.recommendedMaxAnimals) or 0) + 0.5), (tonumber(session.physicalStockingRatio) or 0) * 100, (tonumber(session.groundPressure) or 0) * 100, (tonumber(session.foragePressure) or 0) * 100, (tonumber(session.grazingPressure) or 0) * 100)
+        local pastureLimitedPotentialText = outcome.averageGeneticProductivity ~= nil and string.format("%.0f%%", outcome.averageGeneticProductivity * math.max(0,
+            math.min(1, tonumber(session.lastAnimalFactor) or 1)) * 100) or "n/a"
+        logInfo(("Animal environment: food=%.0f%% welfareAdjustedFood=%.0f%% water=%.0f%% final=%.0f%% applied=%s authority=%s avgHealth=%s "
+            .. "avgWeight=%s healthThreshold=%s geneticProductivity=%s pastureLimitedGeneticPotential=%s"), (tonumber(session.lastFoodSupplyFactor) or 1) * 100,
+            (tonumber(session.lastWelfareAdjustedFoodFactor) or tonumber(session.lastFoodSupplyFactor) or 1) * 100, (tonumber(session.lastWaterSupplyFactor) or 1) * 100,
+            (tonumber(session.lastAnimalFactor) or 1) * 100, appliedAnimalFactorText, tostring(outcome.authority or "unknown"), healthText,
+            weightText, thresholdText, geneticProductivityText, pastureLimitedPotentialText)
+        logInfo(("Native livestock food demand=%.1f L/day source=%s sustainableOutlook=%.1f days equivalents=%.2f baseCapacity=%d safeCapacity=%d "
+            .. "stockingLoad=%.0f%% groundPressure=%.0f%% foragePressure=%.0f%% overallPressure=%.0f%%"), dailyCap, tostring(demandSource),
+            tonumber(session.sustainableGrazingDaysRemaining) or 0, tonumber(session.standardSheepEquivalents) or 0,
+            math.floor((tonumber(session.baseOutdoorCapacity) or tonumber(session.recommendedMaxAnimals) or 0) + 0.5),
+            math.floor((tonumber(session.recommendedMaxAnimals) or 0) + 0.5), (tonumber(session.physicalStockingRatio) or 0) * 100,
+            (tonumber(session.groundPressure) or 0) * 100, (tonumber(session.foragePressure) or 0) * 100, (tonumber(session.grazingPressure) or 0) * 100)
         local weatherDemand = self:getWeatherDemandSnapshot(session)
-        logInfo("Weather demand: temperature=%.1fC food=x%.2f waterTemp=x%.2f wetForage=x%.2f water=x%.2f precipitation=%s %.2fmm/h surfaceWetness=%.0f%% source=%s api=%s bridge=%s", tonumber(weatherDemand.temperatureC) or 15, tonumber(weatherDemand.foodMultiplier) or 1, tonumber(weatherDemand.waterTemperatureMultiplier) or 1, tonumber(weatherDemand.wetForageMultiplier) or 1, tonumber(weatherDemand.waterMultiplier) or 1, tostring(weatherDemand.precipitationLabel or "dry"), tonumber(weatherDemand.precipitationRateMMH) or 0, (tonumber(weatherDemand.surfaceWetness01) or 0) * 100, tostring(weatherDemand.precipitationSource or "none"), tostring(weatherDemand.precipitationSourceDetail or "n/a"), tostring(weatherDemand.rwsmBridgeVersion or "n/a"))
+        logInfo("Weather demand: temperature=%.1fC food=x%.2f waterTemp=x%.2f wetForage=x%.2f water=x%.2f precipitation=%s %.2fmm/h surfaceWetness=%.0f%% source=%s api=%s bridge=%s",
+            tonumber(weatherDemand.temperatureC) or 15, tonumber(weatherDemand.foodMultiplier) or 1, tonumber(weatherDemand.waterTemperatureMultiplier) or 1,
+            tonumber(weatherDemand.wetForageMultiplier) or 1, tonumber(weatherDemand.waterMultiplier) or 1, tostring(weatherDemand.precipitationLabel or "dry"),
+            tonumber(weatherDemand.precipitationRateMMH) or 0, (tonumber(weatherDemand.surfaceWetness01) or 0) * 100,
+            tostring(weatherDemand.precipitationSource or "none"), tostring(weatherDemand.precipitationSourceDetail or "n/a"), tostring(weatherDemand.rwsmBridgeVersion or "n/a"))
         local strawBaseDemand, strawBaseDemandSource = self:getSessionDailyStrawDemand(session)
         local beddingEnvironment = self:getBeddingEnvironmentSnapshot(session)
         local strawDemand = strawBaseDemand * beddingEnvironment.wearMultiplier
@@ -11766,8 +11949,19 @@ function DerwenFieldPastures:consoleCommandStatus()
         session.dailyStrawBaseDemandLitres = strawBaseDemand
         session.dailyStrawDemandLitres = strawDemand
         session.dailyStrawDemandSource = string.format("usable bedding wear: %s; environment x%.2f", tostring(strawBaseDemandSource), beddingEnvironment.wearMultiplier)
-        logInfo("Optional bedding: state=%s usable=%.1fL applied=%.1fL baleReserve=%.1fL/%d bale(s) baseWear=%.1fL/day effectiveWear=%.1fL/day x%.2f wet=%.0f%% condition=%.0f%% shelter=%.0f%% poachingMitigationSignal=%.0f%% shelterBonusSignal=%.0f%% usedToday=%.1fL totalAdded=%.1fL totalUsed=%.1fL baleUsed=%.1fL source=%s", tostring(session.beddingState or "None"), tonumber(session.beddingUsableLitres) or 0, tonumber(session.strawLitres) or 0, tonumber(session.strawBaleReserveLitres) or 0, tonumber(session.strawBaleCount) or 0, strawBaseDemand, strawDemand, beddingEnvironment.wearMultiplier, beddingEnvironment.wetness * 100, beddingEnvironment.condition * 100, beddingEnvironment.shelter * 100, (tonumber(session.beddingPoachingMitigation) or 0) * 100, (tonumber(session.beddingShelterBonus) or 0) * 100, tonumber(session.dailyStrawUsedLitres) or 0, tonumber(session.totalStrawAddedLitres) or 0, tonumber(session.totalStrawUsedLitres) or 0, tonumber(session.totalStrawBaleUsedLitres) or 0, tostring(session.dailyStrawDemandSource))
-        logInfo("Pasture Welfare ground state: condition=%.0f%% rawWetness=%.0f%% normalisedWetness=%.0f%% effectiveWetness=%.0f%% source=%s drainage=%.0f%% poaching=%.0f%% groundSuitability=%.0f%%", (tonumber(session.spwCondition) or 0) * 100, (tonumber(session.spwRawWetness) or tonumber(session.spwWetness) or 0) * 100, (tonumber(session.spwNormalisedWetness) or tonumber(session.spwWetness) or 0) * 100, (tonumber(session.spwWetness) or 0) * 100, tostring(session.spwWetnessSource or "unknown"), (tonumber(session.spwDrainage) or 0) * 100, (tonumber(session.spwPoaching) or 0) * 100, (tonumber(session.spwGroundSuitabilityFactor) or 1) * 100)
+        logInfo(("Optional bedding: state=%s usable=%.1fL applied=%.1fL baleReserve=%.1fL/%d bale(s) baseWear=%.1fL/day effectiveWear=%.1fL/day "
+            .. "x%.2f wet=%.0f%% condition=%.0f%% shelter=%.0f%% poachingMitigationSignal=%.0f%% shelterBonusSignal=%.0f%% usedToday=%.1fL "
+            .. "totalAdded=%.1fL totalUsed=%.1fL baleUsed=%.1fL source=%s"), tostring(session.beddingState or "None"), tonumber(session.beddingUsableLitres) or 0,
+            tonumber(session.strawLitres) or 0, tonumber(session.strawBaleReserveLitres) or 0, tonumber(session.strawBaleCount) or 0, strawBaseDemand,
+            strawDemand, beddingEnvironment.wearMultiplier, beddingEnvironment.wetness * 100, beddingEnvironment.condition * 100,
+            beddingEnvironment.shelter * 100, (tonumber(session.beddingPoachingMitigation) or 0) * 100, (tonumber(session.beddingShelterBonus) or 0) * 100,
+            tonumber(session.dailyStrawUsedLitres) or 0, tonumber(session.totalStrawAddedLitres) or 0, tonumber(session.totalStrawUsedLitres) or 0,
+            tonumber(session.totalStrawBaleUsedLitres) or 0, tostring(session.dailyStrawDemandSource))
+        logInfo(("Pasture Welfare ground state: condition=%.0f%% rawWetness=%.0f%% normalisedWetness=%.0f%% effectiveWetness=%.0f%% source=%s "
+            .. "drainage=%.0f%% poaching=%.0f%% groundSuitability=%.0f%%"), (tonumber(session.spwCondition) or 0) * 100,
+            (tonumber(session.spwRawWetness) or tonumber(session.spwWetness) or 0) * 100, (tonumber(session.spwNormalisedWetness) or tonumber(session.spwWetness) or 0) * 100,
+            (tonumber(session.spwWetness) or 0) * 100, tostring(session.spwWetnessSource or "unknown"), (tonumber(session.spwDrainage) or 0) * 100,
+            (tonumber(session.spwPoaching) or 0) * 100, (tonumber(session.spwGroundSuitabilityFactor) or 1) * 100)
         local equivalentBreakdown = session.spwAnimalEquivalentBreakdown
         if type(equivalentBreakdown) == "table" and #equivalentBreakdown > 0 then
             logInfo("Pasture Welfare standard-sheep-equivalent breakdown (%d animal entr%s):", #equivalentBreakdown, #equivalentBreakdown == 1 and "y" or "ies")
@@ -11783,7 +11977,11 @@ function DerwenFieldPastures:consoleCommandStatus()
                 if row.isPregnant == true then flags = flags .. " pregnant" end
                 if row.isLactating == true then flags = flags .. " lactating" end
                 diagnosticTotal = diagnosticTotal + math.max(0, tonumber(row.equivalent) or 0)
-                logInfo("  SSE[%02d] subtype=%s name=%s id=%s age=%.1fmo gender=%s weight=%s target=%s ref=%.0fkg count=%.0f factor=%.3f equivalent=%.3f source=%s demand=%.1fL/day (%s)%s", index, tostring(row.subTypeName or "UNKNOWN"), nameText, idText, tonumber(row.ageMonths) or 0, tostring(row.gender or "unknown"), weightText, targetText, tonumber(row.referenceWeightKg) or 0, tonumber(row.count) or 0, tonumber(row.factor) or 0, tonumber(row.equivalent) or 0, tostring(row.source or "unknown"), tonumber(row.dailyFoodDemandLitres) or 0, tostring(row.dailyFoodDemandSource or "unknown"), flags)
+                logInfo(("  SSE[%02d] subtype=%s name=%s id=%s age=%.1fmo gender=%s weight=%s target=%s ref=%.0fkg count=%.0f factor=%.3f "
+                    .. "equivalent=%.3f source=%s demand=%.1fL/day (%s)%s"), index, tostring(row.subTypeName or "UNKNOWN"), nameText, idText,
+                    tonumber(row.ageMonths) or 0, tostring(row.gender or "unknown"), weightText, targetText, tonumber(row.referenceWeightKg) or 0,
+                    tonumber(row.count) or 0, tonumber(row.factor) or 0, tonumber(row.equivalent) or 0, tostring(row.source or "unknown"),
+                    tonumber(row.dailyFoodDemandLitres) or 0, tostring(row.dailyFoodDemandSource or "unknown"), flags)
             end
             logInfo("  SSE total=%.3f (snapshot=%.3f)", diagnosticTotal, tonumber(session.standardSheepEquivalents) or 0)
         else
@@ -11823,10 +12021,15 @@ function DerwenFieldPastures:consoleCommandAnimalStatus()
         local pendingFactor = pendingHours > 0 and math.max(0, math.min(1, (tonumber(session.healthPendingFactorHours) or 0) / pendingHours)) or nil
         local pendingText = pendingFactor ~= nil and string.format("%.1f%% over %.2fh", pendingFactor * 100, pendingHours) or "none"
 
-        logInfo("Animal factor %s: food=%.1f%% welfareAdjustedFood=%.1f%% water=%.1f%% final=%.1f%% lastApplied=%s pending=%s authority=%s animals=%d healthUpdates=%d", getSessionLocationText(session), foodFactor * 100, welfareFactor * 100, waterFactor * 100, finalFactor * 100, appliedText, pendingText, tostring(snapshot.authority or "unknown"), tonumber(snapshot.animalCount) or 0, tonumber(session.healthUpdateCount) or 0)
+        logInfo("Animal factor %s: food=%.1f%% welfareAdjustedFood=%.1f%% water=%.1f%% final=%.1f%% lastApplied=%s pending=%s authority=%s animals=%d healthUpdates=%d",
+            getSessionLocationText(session), foodFactor * 100, welfareFactor * 100, waterFactor * 100, finalFactor * 100, appliedText, pendingText,
+            tostring(snapshot.authority or "unknown"), tonumber(snapshot.animalCount) or 0, tonumber(session.healthUpdateCount) or 0)
 
         if session.lastHealthBeforeFactor ~= nil and session.lastHealthAfterFactor ~= nil then
-            logInfo("  Last health application: health %.1f%% -> %.1f%% (%+.2f pp), weight %s -> %s, threshold=%s", session.lastHealthBeforeFactor * 100, session.lastHealthAfterFactor * 100, (tonumber(session.lastHealthDeltaFactor) or 0) * 100, session.lastWeightBeforeKg ~= nil and string.format("%.2fkg", session.lastWeightBeforeKg) or "n/a", session.lastWeightAfterKg ~= nil and string.format("%.2fkg", session.lastWeightAfterKg) or "n/a", session.lastAverageHealthThreshold ~= nil and string.format("%.1f%%", session.lastAverageHealthThreshold * 100) or "n/a")
+            logInfo("  Last health application: health %.1f%% -> %.1f%% (%+.2f pp), weight %s -> %s, threshold=%s", session.lastHealthBeforeFactor * 100,
+                session.lastHealthAfterFactor * 100, (tonumber(session.lastHealthDeltaFactor) or 0) * 100, session.lastWeightBeforeKg ~= nil
+                and string.format("%.2fkg", session.lastWeightBeforeKg) or "n/a", session.lastWeightAfterKg ~= nil and string.format("%.2fkg",
+                session.lastWeightAfterKg) or "n/a", session.lastAverageHealthThreshold ~= nil and string.format("%.1f%%", session.lastAverageHealthThreshold * 100) or "n/a")
         else
             logInfo("  Last health application: waiting for the first completed animal-health hour")
         end
@@ -11842,11 +12045,16 @@ function DerwenFieldPastures:consoleCommandAnimalStatus()
             local id = cluster ~= nil and (cluster.uniqueId or cluster.id or cluster.animalId) or nil
             local name = cluster ~= nil and (cluster.name or cluster.nickname) or nil
 
-            logInfo("  Animal[%02d] authority=%s id=%s name=%s subtype=%s count=%d health=%s weight=%s threshold=%s geneticProductivity=%s pastureLimitedGeneticPotential=%s", index, authority, tostring(id or "n/a"), tostring(name or "n/a"), DerwenFieldPastures.getGrazingAnimalSubTypeName(cluster), count, health ~= nil and string.format("%.1f%%", health * 100) or "n/a", weight ~= nil and string.format("%.2fkg", weight) or "n/a", threshold ~= nil and string.format("%.1f%%", threshold * 100) or "n/a", productivity ~= nil and string.format("%.1f%%", productivity * 100) or "n/a", potential ~= nil and string.format("%.1f%%", potential * 100) or "n/a")
+            logInfo("  Animal[%02d] authority=%s id=%s name=%s subtype=%s count=%d health=%s weight=%s threshold=%s geneticProductivity=%s pastureLimitedGeneticPotential=%s",
+                index, authority, tostring(id or "n/a"), tostring(name or "n/a"), DerwenFieldPastures.getGrazingAnimalSubTypeName(cluster), count,
+                health ~= nil and string.format("%.1f%%", health * 100) or "n/a", weight ~= nil and string.format("%.2fkg", weight) or "n/a",
+                threshold ~= nil and string.format("%.1f%%", threshold * 100) or "n/a", productivity ~= nil and string.format("%.1f%%",
+                productivity * 100) or "n/a", potential ~= nil and string.format("%.1f%%", potential * 100) or "n/a")
         end
 
         if snapshot.averageGeneticProductivity ~= nil then
-            logInfo("  RLRM productivity note: geneticProductivity remains animal-owned and unchanged; pastureLimitedGeneticPotential is diagnostic only, not a written RLRM stat or final wool/milk output.")
+            logInfo(("  RLRM productivity note: geneticProductivity remains animal-owned and unchanged; pastureLimitedGeneticPotential is "
+                .. "diagnostic only, not a written RLRM stat or final wool/milk output."))
         end
     end
 
@@ -11877,7 +12085,9 @@ function DerwenFieldPastures:consoleCommandProductionStatus(mode)
         outputAnimalCount = outputAnimalCount + (tonumber(snapshot.outputAnimalCount) or 0)
         session.lastProductionSnapshot = snapshot
 
-        logInfo("Production validation %s: authority=%s animals=%d outputAnimals=%d food=%.1f%% welfareAdjustedFood=%.1f%% water=%.1f%% final=%.1f%% accumulatedGameHours=%.2f%s", getSessionLocationText(session), tostring(snapshot.authority or "none"), tonumber(snapshot.animalCount) or 0, tonumber(snapshot.outputAnimalCount) or 0, foodFactor * 100, welfareFactor * 100, waterFactor * 100, finalFactor * 100, tonumber(session.virtualProductionElapsedHours) or 0, reset and " [accumulator reset]" or "")
+        logInfo("Production validation %s: authority=%s animals=%d outputAnimals=%d food=%.1f%% welfareAdjustedFood=%.1f%% water=%.1f%% final=%.1f%% accumulatedGameHours=%.2f%s",
+            getSessionLocationText(session), tostring(snapshot.authority or "none"), tonumber(snapshot.animalCount) or 0, tonumber(snapshot.outputAnimalCount) or 0,
+            foodFactor * 100, welfareFactor * 100, waterFactor * 100, finalFactor * 100, tonumber(session.virtualProductionElapsedHours) or 0, reset and " [accumulator reset]" or "")
         logInfo("  Read-only validation: RLRM owns animal output/genetics; Freeform writes no pallets, FillUnits or RLRM productivity values.")
 
         local rows = {}
@@ -11896,11 +12106,15 @@ function DerwenFieldPastures:consoleCommandProductionStatus(mode)
                 local row = entry.row
                 local accumulator = session.virtualProductionByFillType ~= nil and session.virtualProductionByFillType[key] or nil
                 local accumulated = accumulator ~= nil and math.max(0, tonumber(accumulator.litres) or 0) or 0
-                logInfo("  %s: rawRLRM=%.4f L/h effectiveNow=%.4f L/h projected100=%.4f L/h projected50=%.4f L/h projected0=0.0000 L/h virtualAccumulated=%.3f L", tostring(row.fillTypeName or key), tonumber(row.rawLitresPerHour) or 0, tonumber(row.effectiveLitresPerHour) or 0, tonumber(row.rawLitresPerHour) or 0, (tonumber(row.rawLitresPerHour) or 0) * 0.5, accumulated)
+                logInfo("  %s: rawRLRM=%.4f L/h effectiveNow=%.4f L/h projected100=%.4f L/h projected50=%.4f L/h projected0=0.0000 L/h virtualAccumulated=%.3f L",
+                    tostring(row.fillTypeName or key), tonumber(row.rawLitresPerHour) or 0, tonumber(row.effectiveLitresPerHour) or 0,
+                    tonumber(row.rawLitresPerHour) or 0, (tonumber(row.rawLitresPerHour) or 0) * 0.5, accumulated)
             end
 
             for _, animal in ipairs(snapshot.animals or {}) do
-                logInfo("    Animal[%02d] subtype=%s count=%d product=%s rawRLRM=%.4f L/h geneticProductivity=%s", tonumber(animal.index) or 0, tostring(animal.subTypeName or "UNKNOWN"), tonumber(animal.count) or 0, tostring(animal.fillTypeName or "PALLETS"), tonumber(animal.rawLitresPerHour) or 0, animal.geneticProductivity ~= nil and string.format("%.1f%%", animal.geneticProductivity * 100) or "n/a")
+                logInfo("    Animal[%02d] subtype=%s count=%d product=%s rawRLRM=%.4f L/h geneticProductivity=%s", tonumber(animal.index) or 0,
+                    tostring(animal.subTypeName or "UNKNOWN"), tonumber(animal.count) or 0, tostring(animal.fillTypeName or "PALLETS"),
+                    tonumber(animal.rawLitresPerHour) or 0, animal.geneticProductivity ~= nil and string.format("%.1f%%", animal.geneticProductivity * 100) or "n/a")
             end
         end
     end
@@ -11936,15 +12150,19 @@ function DerwenFieldPastures:consoleCommandWhyNot()
     local paddockSession = findPaddockSessionAtPosition(self, x, z)
     local session = paddockSession or (fieldId ~= nil and self.sessions[fieldId] or nil)
 
-    logInfo("Freeform Pastures check: source=%s field=%s owned=%s ownerFarmId=%s currentFarmId=%s cover=%s(%s) growth=%s(%s) period=%s", tostring(source), tostring(fieldId or "none"), tostring(owned), tostring(ownerFarmId), tostring(currentFarmId), tostring(fruitName), tostring(fruitTypeIndex), tostring(growthState), getGrowthStateName(fruitTypeIndex, growthState), tostring(period))
+    logInfo("Freeform Pastures check: source=%s field=%s owned=%s ownerFarmId=%s currentFarmId=%s cover=%s(%s) growth=%s(%s) period=%s",
+        tostring(source), tostring(fieldId or "none"), tostring(owned), tostring(ownerFarmId), tostring(currentFarmId), tostring(fruitName),
+        tostring(fruitTypeIndex), tostring(growthState), getGrowthStateName(fruitTypeIndex, growthState), tostring(period))
 
     if session ~= nil and session.storedClusters ~= nil and #session.storedClusters > 0 then
         if trailer ~= nil then
             local storedCount = tonumber(session.sheepCount) or 0
-            logInfo("Freeform Pastures check: load-back should be available. %s has %d %s stored in an active grazing session.", getSessionLocationText(session), storedCount, self:getSessionAnimalLabel(session, storedCount))
+            logInfo("Freeform Pastures check: load-back should be available. %s has %d %s stored in an active grazing session.",
+                getSessionLocationText(session), storedCount, self:getSessionAnimalLabel(session, storedCount))
         else
             local storedCount = tonumber(session.sheepCount) or 0
-            logInfo("Freeform Pastures check: %s has %d %s stored in an active grazing session, but no compatible livestock trailer was found nearby.", getSessionLocationText(session), storedCount, self:getSessionAnimalLabel(session, storedCount))
+            logInfo("Freeform Pastures check: %s has %d %s stored in an active grazing session, but no compatible livestock trailer was found nearby.",
+                getSessionLocationText(session), storedCount, self:getSessionAnimalLabel(session, storedCount))
         end
         return "Load-back available"
     end
@@ -13525,7 +13743,8 @@ function DerwenFieldPastures:performServerUnload(trailer, farmId)
         session.spwCapacityApplied = false
         self:applySeasonalAvailability(session, session.seasonalAvailabilityInitialised ~= true)
         self:ensureSessionFoodPools(session)
-        logInfo("Mixed-species occupancy enabled for %s: sheep/goats=%d cattle=%d. Shared forage/water/bedding active; mixed welfare/health effects remain deferred.", getSessionLocationText(session), sheepAnimals, cattleAnimals)
+        logInfo("Mixed-species occupancy enabled for %s: sheep/goats=%d cattle=%d. Shared forage/water/bedding active; mixed welfare/health effects remain deferred.",
+            getSessionLocationText(session), sheepAnimals, cattleAnimals)
     elseif not self:isCowSession(session) then
         self:syncPastureWelfareSession(session, true)
         self:applySeasonalAvailability(session, session.seasonalAvailabilityInitialised ~= true)
@@ -13546,9 +13765,12 @@ function DerwenFieldPastures:performServerUnload(trailer, farmId)
     self:broadcastSessionStart(session)
     local totalAnimals = tonumber(session.sheepCount) or animalCount
     local animalLabel = self:getAnimalLabelForType(incomingAnimalTypeIndex, animalCount)
-    logInfo("Server-authoritative unload complete: trailer='%s' %s addedAnimals=%d addedClusters=%d totalAnimals=%d type=%s totalClusters=%d", tostring(session.sourceTrailerName), getSessionLocationText(session), animalCount, #transferClusters, totalAnimals, animalLabel, #session.storedClusters)
+    logInfo("Server-authoritative unload complete: trailer='%s' %s addedAnimals=%d addedClusters=%d totalAnimals=%d type=%s totalClusters=%d",
+        tostring(session.sourceTrailerName), getSessionLocationText(session), animalCount, #transferClusters, totalAnimals, animalLabel, #session.storedClusters)
     if self:isCowSession(session) then
-        logInfo("Cattle grazing active for %s: native/RLRM food demand consumes ground forage, physical trough water is active, and generic optional bedding is active; browse, supplemental ring feed, cattle welfare/health effects, milk, manure and field-benefit effects remain deferred in this beta.", getSessionLocationText(session))
+        logInfo(("Cattle grazing active for %s: native/RLRM food demand consumes ground forage, physical trough water is active, and generic "
+            .. "optional bedding is active; browse, supplemental ring feed, cattle welfare/health effects, milk, manure and field-benefit effects are not simulated."),
+            getSessionLocationText(session))
     end
     if created then
         return true, string.format("%d %s are now in %s", totalAnimals, self:getSessionAnimalLabel(session, totalAnimals), getSessionLocationText(session))
@@ -13727,7 +13949,8 @@ function DerwenFieldPastures:performServerLoad(trailer, farmId, requestedAnimalT
         deleteVisualSheep(session)
         self.sessions[sessionKey] = nil
         self:broadcastSessionStop(sessionKey)
-        logInfo("Server-authoritative reload complete: %s loadedAnimals=%d remainingAnimals=0 clusters=%d trailer='%s'", locationText, selectedAnimals, #transferClusters, tostring(trailer.getName ~= nil and trailer:getName() or trailer.xmlFilename))
+        logInfo("Server-authoritative reload complete: %s loadedAnimals=%d remainingAnimals=0 clusters=%d trailer='%s'", locationText, selectedAnimals,
+            #transferClusters, tostring(trailer.getName ~= nil and trailer:getName() or trailer.xmlFilename))
         return true, string.format("%d %s loaded back from %s", selectedAnimals, self:getAnimalLabelForType(targetAnimalTypeIndex, selectedAnimals), locationText)
     end
 
@@ -13744,8 +13967,10 @@ function DerwenFieldPastures:performServerLoad(trailer, farmId, requestedAnimalT
     end
     if g_client ~= nil then spawnVisualSheep(session, session.storedClusters[1]) end
     self:broadcastSessionStart(session)
-    logInfo("Server-authoritative partial reload complete: %s loadedAnimals=%d remainingAnimals=%d remainingClusters=%d trailer='%s'", locationText, selectedAnimals, session.sheepCount, #session.storedClusters, tostring(trailer.getName ~= nil and trailer:getName() or trailer.xmlFilename))
-    return true, string.format("%d %s loaded from %s; %d %s remain", selectedAnimals, self:getAnimalLabelForType(targetAnimalTypeIndex, selectedAnimals), locationText, session.sheepCount, self:getSessionAnimalLabel(session, session.sheepCount))
+    logInfo("Server-authoritative partial reload complete: %s loadedAnimals=%d remainingAnimals=%d remainingClusters=%d trailer='%s'", locationText,
+        selectedAnimals, session.sheepCount, #session.storedClusters, tostring(trailer.getName ~= nil and trailer:getName() or trailer.xmlFilename))
+    return true, string.format("%d %s loaded from %s; %d %s remain", selectedAnimals, self:getAnimalLabelForType(targetAnimalTypeIndex, selectedAnimals),
+        locationText, session.sheepCount, self:getSessionAnimalLabel(session, session.sheepCount))
 end
 
 
@@ -14229,7 +14454,8 @@ function DerwenFieldPastures:consoleCommandStrawDebug(mode)
                     local targetSession, targetX, targetZ, targetFarm, targetSource = self:getStrawBlowerPastureTarget(vehicle, dischargeNode)
                     logInfo("     dischargeNode[%d]: current=%s fillUnit=%s fillType=%s isSTRAW=%s canGround=%s hitTerrain=%s hit=%s distance=%s emptySpeed=%s",
                         nodeIndex, tostring(currentIndex == nodeIndex), tostring(dischargeNode.fillUnitIndex), tostring(fillType), tostring(fillType == strawFillType),
-                        tostring(dischargeNode.canDischargeToGround), tostring(dischargeNode.dischargeHitTerrain), tostring(dischargeNode.dischargeHit), tostring(dischargeNode.dischargeDistance), tostring(dischargeNode.emptySpeed))
+                        tostring(dischargeNode.canDischargeToGround), tostring(dischargeNode.dischargeHitTerrain), tostring(dischargeNode.dischargeHit),
+                            tostring(dischargeNode.dischargeDistance), tostring(dischargeNode.emptySpeed))
                     logInfo("       info=(%s,%s) useRayHit=%s rayNode=(%s,%s) target=(%s,%s) source=%s farm=%s pasture=%s",
                         tostring(infoX), tostring(infoZ), tostring(dischargeNode.info ~= nil and dischargeNode.info.useRaycastHitPosition),
                         tostring(rayX), tostring(rayZ), tostring(targetX), tostring(targetZ), tostring(targetSource), tostring(targetFarm),
@@ -14435,7 +14661,9 @@ function DerwenFieldPastures:consoleCommandTrailerScan()
         local info = getAnimalTrailerDebug(v)
         if info ~= nil then
             found = found + 1
-            logInfo("Trailer scan: vehicle='%s' spec=%s animals=%s clusters=%s currentAnimalType=%s supportsSheep=%s supportsCattle=%s", tostring(info.vehicleName), tostring(info.specName), tostring(info.numAnimals), tostring(info.clusters), tostring(info.currentAnimalType), tostring(info.supportsSheep), tostring(info.supportsCattle))
+            logInfo("Trailer scan: vehicle='%s' spec=%s animals=%s clusters=%s currentAnimalType=%s supportsSheep=%s supportsCattle=%s",
+                tostring(info.vehicleName), tostring(info.specName), tostring(info.numAnimals), tostring(info.clusters), tostring(info.currentAnimalType),
+                tostring(info.supportsSheep), tostring(info.supportsCattle))
         else
             dbg("Trailer scan ignored vehicle without livestock spec: %s", tostring(v.getName ~= nil and v:getName() or v.xmlFilename))
         end
@@ -14490,7 +14718,8 @@ function DerwenFieldPastures:getHerdingSessions(farmId, animalTypeIndex)
     local sessions = {}
     if not DerwenFieldPastures.fpHerdingSupportsAnimalType(animalTypeIndex) then return sessions end
     for _, session in pairs(self.sessions or {}) do
-        if session ~= nil and not self:isMixedSpeciesSession(session) and session.storedClusters ~= nil and #session.storedClusters > 0 and (farmId == nil or tonumber(session.farmId) == tonumber(farmId)) then
+        if session ~= nil and not self:isMixedSpeciesSession(session) and session.storedClusters ~= nil and #session.storedClusters > 0
+            and (farmId == nil or tonumber(session.farmId) == tonumber(farmId)) then
             local sessionType = self:getHerdingAnimalTypeIndex(session)
             if animalTypeIndex == nil or sessionType == nil or tonumber(sessionType) == tonumber(animalTypeIndex) then
                 sessions[#sessions + 1] = session
@@ -14506,7 +14735,7 @@ function DerwenFieldPastures:prepareHerdingStart(session)
     end
 
     if self:isMixedSpeciesSession(session) then
-        return nil, "mixed-species Freeform pastures are not detached through Animal Herding Lite in this test build"
+        return nil, "mixed-species Freeform pastures are not detached through Animal Herding Lite"
     end
     local animalTypeIndex = self:getHerdingAnimalTypeIndex(session)
     if animalTypeIndex ~= nil and not DerwenFieldPastures.fpHerdingSupportsAnimalType(animalTypeIndex) then

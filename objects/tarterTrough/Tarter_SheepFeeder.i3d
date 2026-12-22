@@ -69,7 +69,7 @@
         <TransformGroup name="width" translation="-0.530217 0 -0.819619" nodeId="47"/>
         <TransformGroup name="height" translation="0.508168 0 0.75615" nodeId="48"/>
       </TransformGroup>
-      <Shape name="exactFillRootNode" shapeId="12" static="true" trigger="true" collisionFilterGroup="0x40000000" collisionFilterMask="0x20000000" nodeId="54" castsShadows="false" receiveShadows="false" nonRenderable="true" materialIds="55"/>
+      <Shape name="exactFillRootNode" shapeId="12" kinematic="true" trigger="true" collisionFilterGroup="0x40000000" collisionFilterMask="0x20000000" nodeId="54" castsShadows="false" receiveShadows="false" nonRenderable="true" materialIds="55"/>
     </Shape>
   </Scene>
 

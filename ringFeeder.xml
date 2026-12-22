@@ -1,9 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <vehicle xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" type="freeformFeedRing" xsi:noNamespaceSchemaLocation="../../../../shared/xml/schema/vehicle.xsd">
+    <annotation>Freeform Pastures | Ring Feeder</annotation>
     <storeData>
-        <name>
-            <en>Ring Feeder</en>
-        </name>
+        <name>Ring Feeder</name>
         <functions>
             <function>$l10n_function_RingFeeder</function>
         </functions>

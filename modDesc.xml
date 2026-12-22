@@ -1,13 +1,33 @@
-<?xml version='1.0' encoding='utf-8'?>
-<modDesc descVersion="110">
+<?xml version="1.0" encoding="utf-8"?>
+<modDesc descVersion="116">
     <author>Derwen Modding</author>
-    <contributor>Credit for the Watson Trough model: Second Chance Gaming</contributor>
-    <version>0.1.24.2</version>
+    <version>1.0.0.0</version>
     <title>
         <en>Freeform Pastures</en>
     </title>
     <description>
-        <en>Freeform Pastures lets sheep, cows and alpacas graze inside ordinary player-built fences, including multifruit alfalfa/lucerne pasture. Drive a compatible livestock trailer into any secure owned enclosure on owned land, including woodland or bare ground, close the gate and use the normal R action to unload. The mod detects the fence polygon automatically, checks land ownership and calculates available grass, meadow, alfalfa/lucerne and woodland browse with smoothly changing monthly seasonal availability, builds a temporary animal navigation area, preserves basegame and Realistic Livestock animal identity, consumes and visibly grazes the pasture, and monitors the gate while animals are present. Return with an empty livestock trailer to load the same animals again. Opening the gate pauses grazing until the enclosure is secure. Planted-grass and multifruit alfalfa/lucerne field grazing are also supported, with sheep removing weeds at a grazing patch before the crop is visually grazed so weed control is prioritised over yield impact.</en>    </description>
+        <en><![CDATA[Turn a fenced area on your land into a pasture. Drive a compatible livestock trailer inside, close the gate and press R to unload sheep, goats or cattle. Where alpacas are supported, keep them in a separate group.
+
+Forage depends on the season and what grows inside the fence. Animals can graze grass, meadow and supported alfalfa crops. Supply water with portable troughs. Sheep and goats can also browse shrubs and take extra feed from a ring feeder.
+
+Opening the gate pauses grazing. Close it to resume, or return with an empty livestock trailer to collect your animals.
+
+Watson trough model by Second Chance Gaming.]]></en>
+        <de><![CDATA[Mache eine eingezäunte Fläche auf deinem Land zur Weide. Fahre mit einem passenden Viehanhänger hinein, schließe das Tor und drücke R, um Schafe, Ziegen oder Rinder abzuladen. Auf Karten mit Alpakas hältst du diese als eigene Gruppe.
+
+Das Futterangebot hängt von Jahreszeit und Bewuchs ab. Die Tiere fressen Gras, Wiesenaufwuchs und auf geeigneten Karten auch Luzerne. Stelle mobile Tränken auf. Schafe und Ziegen fressen auch an Sträuchern und nehmen zusätzliches Futter aus der Rundraufe auf.
+
+Bei offenem Tor pausiert das Grasen. Schließe das Tor oder hole die Tiere mit einem leeren Viehanhänger ab.
+
+Modell der Watson-Tränke von Second Chance Gaming.]]></de>
+        <fr><![CDATA[Transformez une parcelle clôturée de votre exploitation en pâturage. Entrez avec une bétaillère compatible, fermez le portail et appuyez sur R pour décharger des moutons, des chèvres ou des bovins. Sur les cartes compatibles, gardez les alpagas dans un groupe séparé.
+
+Le fourrage dépend de la saison et de la végétation. Les animaux pâturent l’herbe des prés et la luzerne sur les cartes compatibles. Installez des abreuvoirs mobiles. Les moutons et les chèvres peuvent aussi brouter les arbustes et manger au râtelier circulaire.
+
+Ouvrir le portail suspend le pâturage. Refermez-le ou revenez avec une bétaillère vide pour reprendre vos animaux.
+
+Modèle de l’abreuvoir Watson par Second Chance Gaming.]]></fr>
+    </description>
     <iconFilename>icon_FreeformPastures.dds</iconFilename>
     <multiplayer supported="true" />
     <extraSourceFiles>

@@ -1,9 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <vehicle xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" type="freeformWaterTrough" xsi:noNamespaceSchemaLocation="../../../../shared/xml/schema/vehicle.xsd">
+    <annotation>Freeform Pastures | Watson Water Trough</annotation>
     <storeData>
-        <name>
-            <en>Watson Water Trough</en>
-        </name>
+        <name>Watson Water Trough</name>
         <functions>
             <function>$l10n_function_WaterTrough</function>
         </functions>
@@ -36,7 +35,7 @@
         <unloadTrigger exactFillRootNode="0&gt;5|0" fillTypes="WATER" />
         <waterPlane node="0&gt;4|53" />
         <rainCollection catchmentArea="4.0" maxRainfallMmPerHour="8.0" efficiency="0.90" updateInterval="5000" />
-        <marker filename="objects/watsonTrough/markerIconWater.i3d" offsetX="2.8" offsetY="0" offsetZ="0" />
+        <marker filename="objects/tarterTrough/markerIconWater.i3d" offsetX="2.8" offsetY="0" offsetZ="0" />
     </freeformWaterTrough>
     <foliageBending>
         <bendingNode minX="-1" maxX="1" minZ="-0.16" maxZ="0.16" />

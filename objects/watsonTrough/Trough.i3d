@@ -75,7 +75,7 @@
         <Shape name="colBase2" shapeId="3" static="true" compoundChild="true" collisionFilterGroup="0x3e" collisionFilterMask="0xfffffbff" clipDistance="250" nodeId="70" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="10"/>
         <Shape name="colBase3" shapeId="4" static="true" compoundChild="true" collisionFilterGroup="0x3e" collisionFilterMask="0xfffffbff" clipDistance="250" nodeId="71" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="10"/>
         <Shape name="colBase4" shapeId="5" static="true" compoundChild="true" collisionFilterGroup="0x3e" collisionFilterMask="0xfffffbff" clipDistance="250" nodeId="72" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="10"/>
-        <Shape name="animalNavBlocker" shapeId="6" static="true" collisionFilterGroup="0x800000" collisionFilterMask="0x1" nodeId="73" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="10"/>
+        <Shape name="animalNavBlocker" shapeId="6" kinematic="true" collisionFilterGroup="0x800000" collisionFilterMask="0x1" nodeId="73" castsShadows="true" receiveShadows="true" nonRenderable="true" materialIds="10"/>
       </TransformGroup>
       <TransformGroup name="decals" nodeId="74">
         <Shape name="watson" translation="2.31412 0.536767 1.74899e-07" rotation="90 90 0" scale="0.514 1 0.138" shapeId="7" nodeId="75" castsShadows="false" receiveShadows="false" distanceBlending="false" materialIds="7"/>
@@ -164,7 +164,7 @@
         <Shape name="waterPlane" shapeId="51" clipDistance="250" nodeId="155" castsShadows="false" receiveShadows="true" materialIds="6"/>
       </TransformGroup>
       <TransformGroup name="functional" nodeId="156">
-        <Shape name="waterFillTarget" shapeId="52" static="true" trigger="true" collisionFilterGroup="0x40000000" collisionFilterMask="0x20000000" nodeId="157" castsShadows="false" receiveShadows="false" nonRenderable="true" materialIds="10"/>
+        <Shape name="waterFillTarget" shapeId="52" kinematic="true" trigger="true" collisionFilterGroup="0x40000000" collisionFilterMask="0x20000000" nodeId="157" castsShadows="false" receiveShadows="false" nonRenderable="true" materialIds="10"/>
       </TransformGroup>
       <TransformGroup name="clearArea" nodeId="158">
         <TransformGroup name="start" translation="-2.71419 0 -0.832415" nodeId="159"/>
