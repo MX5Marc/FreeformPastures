@@ -2,7 +2,7 @@
 
 [Illustrated player guide](docs/Freeform-Pastures-Player-Guide.pdf) · [Derwen Modding downloads](https://github.com/MX5Marc/Derwen-Modding-Downloads/releases)
 
-**Farming Simulator 25 · PC**
+**Mod for Farming Simulator** · FS25 · PC
 
 Use the fences and gates on your farm to make a working paddock. The animals graze what actually grows inside the boundary, so the same field can carry different numbers through the seasons.
 
@@ -28,10 +28,14 @@ The illustrated **`Freeform-Pastures-Player-Guide.pdf`** is a separate download.
 
 Watson trough model by Second Chance Gaming.
 
-*Derwen Modding*
+### Use and sharing
+
+You can play, make private edits and share gameplay videos. Multiplayer use is welcome where supported. Please share the official download link. Get written permission before redistributing files, publishing edits, bundling the mod with a map or reusing scripts or assets. Third-party rights remain in place.
+
+Read the [Derwen Modding Licence v1.0](LICENSE.txt) or see the end of `modDesc.xml` in the ZIP.
 
 ## Packaging
 
 From the repository root, run `git archive --format=zip -o ../FS25_DM_FreeformPastures.zip HEAD`. The archive contains the game files with `modDesc.xml` at the root. Upload the PDF separately.
 
-The 1.0.0.0 package passed 13 of 14 GIANTS Test Runner 0.9.24 groups with zero package warnings. PublicLuaCheck flagged 381 protected calls. These remain in place to handle failures, including errors from optional integrations. The checks included GIANTS Editor 10.0.14. Gameplay testing remains separate.
+The 1.0.0.0 package passed 14 of 15 GIANTS Test Runner 0.9.24 groups with zero package warnings. PublicLuaCheck flagged 381 protected calls. These remain in place to handle failures, including errors from optional integrations. The checks included GIANTS Editor 10.0.14. Gameplay testing remains separate.
