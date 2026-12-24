@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<modDesc descVersion="116">
+<modDesc descVersion="117">
     <author>Derwen Modding</author>
-    <version>1.1.0.5</version>
+    <version>1.1.0.6</version>
     <title>
         <en>Freeform Pastures</en>
     </title>
@@ -16,8 +16,8 @@ Opening the gate pauses grazing. Close it to resume, or return with an empty liv
 
 Watson trough model by Second Chance Gaming.
 
-Changelog 1.1.0.0
-- Livestock can escape through damaged Welsh fences and walls. Check the boundary with the mallet. If a neighbour finds an animal, take a livestock trailer to the marked pickup point.]]></en>
+Changelog 1.1.0.6
+- The drFPStatus command now compares grazing animals with the normal weight for their age in RLRM 1.5.]]></en>
         <de><![CDATA[Mod for Farming Simulator  |  Derwen Modding Licence v1.0 (modDesc.xml)
 
 Mache eine eingezäunte Fläche auf deinem Land zur Weide. Fahre mit einem passenden Viehanhänger hinein, schließe das Tor und drücke R, um Schafe, Ziegen oder Rinder abzuladen. Auf Karten mit Alpakas hältst du diese als eigene Gruppe.
@@ -28,8 +28,8 @@ Bei offenem Tor pausiert das Grasen. Schließe das Tor oder hole die Tiere mit e
 
 Modell der Watson-Tränke von Second Chance Gaming.
 
-Changelog 1.1.0.0
-- Tiere können durch beschädigte walisische Zäune und Mauern entkommen. Prüfe die Einfriedung mit dem Zaunhammer. Wenn ein Nachbar ein Tier findet, hole es mit einem Viehanhänger am markierten Tor ab.]]></de>
+Changelog 1.1.0.6
+- Der Befehl drFPStatus vergleicht das Gewicht der Weidetiere mit dem Normalgewicht für ihr Alter in RLRM 1.5.]]></de>
         <fr><![CDATA[Mod for Farming Simulator  |  Derwen Modding Licence v1.0 (modDesc.xml)
 
 Transformez une parcelle clôturée de votre exploitation en pâturage. Entrez avec une bétaillère compatible, fermez le portail et appuyez sur R pour décharger des moutons, des chèvres ou des bovins. Sur les cartes compatibles, gardez les alpagas dans un groupe séparé.
@@ -40,8 +40,8 @@ Ouvrir le portail suspend le pâturage. Refermez-le ou revenez avec une bétaill
 
 Modèle de l’abreuvoir Watson par Second Chance Gaming.
 
-Changelog 1.1.0.0
-- Les animaux peuvent s’échapper par les clôtures et les murs gallois endommagés. Inspectez-les avec le maillet. Si un voisin retrouve un animal, allez le chercher avec une bétaillère au portail indiqué.]]></fr>
+Changelog 1.1.0.6
+- La commande drFPStatus compare le poids des animaux au pâturage au poids normal pour leur âge dans RLRM 1.5.]]></fr>
     </description>
     <iconFilename>icon_FreeformPastures.dds</iconFilename>
     <multiplayer supported="true" />
