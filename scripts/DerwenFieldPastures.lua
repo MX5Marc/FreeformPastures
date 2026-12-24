@@ -1,7 +1,7 @@
 DerwenFieldPastures = DerwenFieldPastures or {}
 
 DerwenFieldPastures.MOD_NAME = "FS25_FreeformPastures"
-DerwenFieldPastures.VERSION = "1.1.0.5"
+DerwenFieldPastures.VERSION = "1.1.0.6"
 DerwenFieldPastures.transferProviderId = "FreeformPastures.transfer"
 DerwenFieldPastures.DEBUG = false
 DerwenFieldPastures.GRAZE_INTERVAL_MS = 10000
@@ -11893,6 +11893,31 @@ function DerwenFieldPastures:consoleCommandVegetation()
         profile.totalBrowseCapacityLitres or 0, (profile.shelterScore or 0) * 100)
 end
 
+-- Read the live age curve only on a status request. A mature target is not
+-- the expected weight of young stock. Never retain API handles across loads.
+function DerwenFieldPastures.logRLRMGrowth(session)
+    local api = RealisticLivestockAPI
+    if type(api) ~= "table" or type(api.API_VERSION) ~= "number" or api.API_VERSION < 2
+        or type(api.isReady) ~= "function" or type(api.describeAnimal) ~= "function" then return end
+    local ok, ready = pcall(api.isReady)
+    if not ok or not ready then return end
+
+    local count, total, lowest = 0, 0, math.huge
+    for _, animal in ipairs(session.storedClusters or {}) do
+        local read, info = pcall(api.describeAnimal, animal)
+        if read and type(info) == "table" and type(info.weight) == "number" and info.weight >= 0
+            and type(info.normalWeight) == "number" and info.normalWeight > 0 and info.normalWeight < math.huge then
+            local percent = 100 * info.weight / info.normalWeight
+            if percent < math.huge then
+                count, total, lowest = count + 1, total + percent, math.min(lowest, percent)
+            end
+        end
+    end
+    if count > 0 then
+        logInfo("RLRM weight for age (%d animals measured): average=%.1f%% of normal, lowest=%.1f%%", count, total / count, lowest)
+    end
+end
+
 function DerwenFieldPastures:consoleCommandStatus()
     logInfo("Benefit setting=%s", getBenefitSettingText())
     local seasonal = self:getSeasonalAvailability(nil)
@@ -11949,6 +11974,7 @@ function DerwenFieldPastures:consoleCommandStatus()
                 tonumber(session.dailyStrawDemandLitres) or 0)
         end
         local outcome = DerwenFieldPastures.captureGrazingAnimalOutcomeSnapshot(session)
+        DerwenFieldPastures.logRLRMGrowth(session)
         local healthText = outcome.averageHealth ~= nil and string.format("%.1f%%", outcome.averageHealth * 100) or "n/a"
         local weightText = outcome.averageWeightKg ~= nil and string.format("%.2fkg", outcome.averageWeightKg) or "n/a"
         local thresholdText = outcome.averageHealthThreshold ~= nil and string.format("%.0f%%", outcome.averageHealthThreshold * 100) or "n/a"
