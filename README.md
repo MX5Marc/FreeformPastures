@@ -1,4 +1,4 @@
-# Freeform Pastures 1.1.0.5
+# Freeform Pastures
 
 [Illustrated player guide](docs/Freeform-Pastures-Player-Guide.pdf) · [Derwen Modding downloads](https://github.com/MX5Marc/Derwen-Modding-Downloads/releases)
 
